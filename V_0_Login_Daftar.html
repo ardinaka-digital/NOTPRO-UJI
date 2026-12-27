@@ -293,7 +293,7 @@
 
   document.addEventListener('DOMContentLoaded', function() {
     try {
-      const remUser = localStorage.getItem('dn_smart_remember_user');
+      const remUser = localStorage.getItem('Not_PRO_remember_user');
       if (remUser && document.getElementById('login-username')) {
         document.getElementById('login-username').value = remUser;
       }
@@ -354,9 +354,9 @@
         window.DN_LATEST_MAINT_STATUS = res.latestMaintStatus || null;
         try {
           if (document.getElementById('login-remember')?.checked) {
-            localStorage.setItem('dn_smart_remember_user', payload.username);
+            localStorage.setItem('Not_PRO_remember_user', payload.username);
           } else {
-            localStorage.removeItem('dn_smart_remember_user');
+            localStorage.removeItem('Not_PRO_remember_user');
           }
         } catch (e) {}
 

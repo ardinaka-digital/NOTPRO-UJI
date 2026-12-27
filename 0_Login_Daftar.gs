@@ -469,10 +469,10 @@ function initRootNotPRO() {
     setScriptProp('Not_PRO_DEV_USER', 'dev.NotPRO');
   }
   if (!getScriptProp('Not_PRO_DEV_PASS_HASH')) {
-    setScriptProp('Not_PRO_DEV_PASS_HASH', hashPassword('devsmart2026'));
+    setScriptProp('Not_PRO_DEV_PASS_HASH', hashPassword('dev.NotPRO'));
   }
 
-  Logger.log('Inisialisasi DN - SMART sukses! Root ID: ' + rootFolder.getId());
+  Logger.log('Inisialisasi Not - PRO sukses! Root ID: ' + rootFolder.getId());
   return { status: 'CREATED', rootId: rootFolder.getId(), authDbId: authSS.getId() };
 }
 
