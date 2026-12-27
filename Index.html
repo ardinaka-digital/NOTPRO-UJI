@@ -1509,7 +1509,7 @@
       if (roleEl) roleEl.textContent = userLabel + ' (' + roleLabel + ')';
       updateSidebarAccountMeta(window.DN_STORAGE_INFO);
       document.getElementById('btn-owner-period-pdf')?.classList.toggle('hidden', !s.isOwner);
-      const isDummyAcc = String(s.accountCategory || '').toUpperCase() === 'DUMMY';
+      const isDummyAcc = (s && s.role !== 'Developer' && String(s.accountCategory || '').toUpperCase() === 'DUMMY');
       document.getElementById('dummy-account-badge')?.classList.toggle('hidden', !isDummyAcc);
       document.getElementById('dummy-watermark-overlay')?.classList.toggle('hidden', !isDummyAcc);
 
@@ -2671,6 +2671,8 @@
       document.getElementById('expired-watermark-overlay')?.classList.add('hidden');
       document.getElementById('expired-action-banner')?.classList.add('hidden');
       document.getElementById('expired-hardlock-overlay')?.classList.add('hidden');
+      document.getElementById('dummy-watermark-overlay')?.classList.add('hidden');
+      document.getElementById('dummy-account-badge')?.classList.add('hidden');
       window.DN_LATEST_MAINT_STATUS = null;
       const sws = document.getElementById('soft-warning-stack');
       if (sws) sws.innerHTML = '';

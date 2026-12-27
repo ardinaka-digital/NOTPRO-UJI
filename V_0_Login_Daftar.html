@@ -394,6 +394,8 @@
           resetLoginProgressUI();
           const enterDev = function() {
             document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dummy-watermark-overlay')?.classList.add('hidden');
+            document.getElementById('dummy-account-badge')?.classList.add('hidden');
             document.getElementById('developer-screen').classList.remove('hidden');
             if (typeof loadDeveloperDashboard === 'function') loadDeveloperDashboard();
             if (typeof showToast === 'function') showToast('Login Developer berhasil!', 'success');
