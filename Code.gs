@@ -46,7 +46,7 @@ function verifySessionPassword_(session, plainPassword) {
       }
     }
   }
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   if (!authDbId) throw new Error('Database autentikasi tidak ditemukan.');
   const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
   const rows = sheet.getDataRange().getValues();

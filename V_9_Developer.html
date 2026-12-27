@@ -1361,7 +1361,7 @@
         title: 'Kuitansi Not PRO — ' + (t ? t.namaNotaris : id),
         caption: caption,
         jpgDataUrl: dataUrl,
-        jpgFilename: 'Kuitansi_DN_Smart_' + (id || 'Kantor') + '.jpg',
+        jpgFilename: 'Kuitansi_Not_PRO_' + (id || 'Kantor') + '.jpg',
         includeImage: true
       });
     }
@@ -1371,7 +1371,7 @@
     const dataUrl = previewDevReceiptJpg();
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = 'Kuitansi_DN_Smart_' + (document.getElementById('dev-kwt-tenant')?.value || 'Kantor') + '.jpg';
+    a.download = 'Kuitansi_Not_PRO_' + (document.getElementById('dev-kwt-tenant')?.value || 'Kantor') + '.jpg';
     a.click();
   }
 
@@ -1623,7 +1623,7 @@
     if (!devAttPreviewState.dataUrl) return;
     const a = document.createElement('a');
     a.href = devAttPreviewState.dataUrl;
-    a.download = devAttPreviewState.name || 'Kuitansi_DN_Smart.jpg';
+    a.download = devAttPreviewState.name || 'Kuitansi_Not_PRO.jpg';
     a.click();
   }
 

@@ -1711,7 +1711,7 @@
     document.getElementById('quotation-modal').classList.remove('hidden');
   }
 
-  var M1_DRAFT_STORAGE_KEY = 'dn_smart_m1_autosave_draft_v1';
+  var M1_DRAFT_STORAGE_KEY = 'Not_PRO_m1_autosave_draft_v1';
   var m1IsDirty = false;
   var m1SaveTimer = null;
 
@@ -2126,7 +2126,7 @@
     const ws = XLSX.utils.aoa_to_sheet(wsData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Data_Konsumen');
-    XLSX.writeFile(wb, 'Template_Data_Konsumen_DN_Smart.xlsx');
+    XLSX.writeFile(wb, 'Template_Data_Konsumen_Not_PRO.xlsx');
     showToast('Template data konsumen (.xlsx) berhasil diunduh.', 'success');
   }
 

@@ -21,7 +21,7 @@ function getStaffAndOfficeMenu4GAS(token) {
   const session = getSessionFromToken(token);
   assertOwnerSession(session);
 
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   const authSS = SpreadsheetApp.openById(authDbId);
   const authSheet = authSS.getSheetByName('Users_Notaris');
   if (typeof ensureAuthSchemaCols === 'function') ensureAuthSchemaCols(authSheet);
@@ -246,7 +246,7 @@ function updateOfficeProfileMenu4GAS(token, payload) {
   assertOwnerSession(session);
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
     const rows = sheet.getDataRange().getValues();
 
@@ -346,7 +346,7 @@ function saveStaffAccountMenu4GAS(token, payload) {
     if (!nama || !username) throw new Error('Nama dan username karyawan wajib diisi.');
     if (!isEdit && password.length < 6) throw new Error('Kata sandi minimal 6 karakter untuk karyawan baru.');
 
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const authSS = SpreadsheetApp.openById(authDbId);
     const authRows = authSS.getSheetByName('Users_Notaris').getDataRange().getValues();
     let maxStaffLimit = 5;
@@ -483,7 +483,7 @@ function deleteStaffPermanentMenu4GAS(token, staffId) {
       }
     }
     if (!deletedInfo) throw new Error('Akun karyawan tidak ditemukan.');
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     if (authDbId && typeof removeStaffRoutingByStaffId === 'function') {
       removeStaffRoutingByStaffId(SpreadsheetApp.openById(authDbId), staffId);
     }
@@ -622,7 +622,7 @@ function cascadeRenumberRegisterMenu4GAS(token, payload) {
   if (!password) throw new Error('Password login Owner wajib diisi untuk konfirmasi Ganti Semua Urutan.');
 
   // Verifikasi password Owner terhadap Users_Notaris
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   const uSheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
   const uRows = uSheet.getDataRange().getValues();
   const passHash = hashPassword(password);
@@ -730,7 +730,7 @@ function resetAllRegistersMenu4GAS(token, payload) {
   if (!password) throw new Error('Password login Owner wajib diisi untuk konfirmasi Reset Semua Register.');
 
   // Verifikasi password Owner
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   const uSheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
   const uRows = uSheet.getDataRange().getValues();
   const passHash = hashPassword(password);

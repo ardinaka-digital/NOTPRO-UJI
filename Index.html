@@ -1095,7 +1095,7 @@
     window.DN_PERMS = null;
     window.DN_MAINT_CFG = {};
 
-    const DN_SESSION_STORAGE_KEY = 'dn_smart_session_v1';
+    const DN_SESSION_STORAGE_KEY = 'Not_PRO_session_v1';
     const DN_SESSION_TIMEOUT_MS = 90 * 60 * 1000; // 1,5 jam (90 menit)
     let dnLastTouchTs = 0;
 
@@ -1661,7 +1661,7 @@
     function setColorTheme(themeKey) {
       const valid = ['gold', 'warm', 'cool'].indexOf(themeKey) > -1 ? themeKey : 'gold';
       document.documentElement.setAttribute('data-dn-theme', valid);
-      try { localStorage.setItem('dn_smart_color_theme', valid); } catch (e) {}
+      try { localStorage.setItem('Not_PRO_color_theme', valid); } catch (e) {}
       document.querySelectorAll('.dn-color-theme-label').forEach(function(el) {
         el.textContent = DN_THEME_NAMES[valid] || 'Gold';
       });
@@ -1702,10 +1702,10 @@
     function toggleOfficeTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       syncThemeLabels(isDark);
-      try { localStorage.setItem('dn_smart_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      try { localStorage.setItem('Not_PRO_theme', isDark ? 'dark' : 'light'); } catch (e) {}
     }
 
-    let dnSidebarPinned = localStorage.getItem('dn_smart_sidebar_pinned') === 'true';
+    let dnSidebarPinned = localStorage.getItem('Not_PRO_sidebar_pinned') === 'true';
 
     function applyDesktopSidebarState(openNow) {
       const sb = document.getElementById('app-sidebar');
@@ -1739,7 +1739,7 @@
 
     function toggleSidebarPin() {
       dnSidebarPinned = !dnSidebarPinned;
-      try { localStorage.setItem('dn_smart_sidebar_pinned', String(dnSidebarPinned)); } catch (e) {}
+      try { localStorage.setItem('Not_PRO_sidebar_pinned', String(dnSidebarPinned)); } catch (e) {}
       applyDesktopSidebarState(dnSidebarPinned);
       showToast(dnSidebarPinned ? 'Sidebar dikunci tetap terbuka.' : 'Sidebar mode Auto-Hide (arahkan mouse ke kiri untuk membuka).', 'info');
     }
@@ -1887,7 +1887,7 @@
       const caption = String(opts.caption || '');
       const jpgDataUrl = opts.jpgDataUrl || '';
       const includeImage = Boolean(opts.includeImage && jpgDataUrl);
-      const filename = opts.jpgFilename || ('DN_Smart_' + Date.now() + '.jpg');
+      const filename = opts.jpgFilename || ('Not_PRO_' + Date.now() + '.jpg');
 
       if (!includeImage) {
         window.open('https://wa.me/?text=' + encodeURIComponent(caption), '_blank', 'noopener');
@@ -2651,11 +2651,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-      const savedTheme = localStorage.getItem('dn_smart_theme');
+      const savedTheme = localStorage.getItem('Not_PRO_theme');
       const isDark = savedTheme ? (savedTheme === 'dark') : true;
       document.documentElement.classList.toggle('dark', isDark);
       syncThemeLabels(isDark);
-      setColorTheme(localStorage.getItem('dn_smart_color_theme') || 'gold');
+      setColorTheme(localStorage.getItem('Not_PRO_color_theme') || 'gold');
       if (typeof initInputFormMenu1 === 'function') initInputFormMenu1();
 
       ['click', 'keydown', 'touchstart'].forEach(function(evtName) {

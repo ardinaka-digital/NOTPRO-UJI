@@ -19,7 +19,7 @@ function getDeveloperDashboard(token, forceRefresh) {
     throw new Error('Akses ditolak. Hanya untuk akun Developer.');
   }
 
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
   if (typeof ensureAuthSchemaCols === 'function') ensureAuthSchemaCols(sheet);
   const rows = sheet.getDataRange().getValues();
@@ -193,8 +193,8 @@ function getDeveloperDashboard(token, forceRefresh) {
     totalTenants: Number(tenants.length) || 0,
     totalUsedBytes: totalUsedBytesAll,
     totalUsedLabel: String(formatUkuranMemori(totalUsedBytesAll) || '0 B'),
-    devUsername: String(getScriptProp('DN_SMART_DEV_USER') || session.username || ''),
-    devEmail: String(getScriptProp('DN_SMART_DEV_EMAIL') || 'ardinaka.digital@gmail.com'),
+    devUsername: String(getScriptProp('Not_PRO_DEV_USER') || session.username || ''),
+    devEmail: String(getScriptProp('Not_PRO_DEV_EMAIL') || 'ardinaka.digital@gmail.com'),
     tenants: tenants,
     maintenanceConfig: typeof getMaintenancePublicConfigGAS === 'function' ? getMaintenancePublicConfigGAS() : {},
     maintenanceRequests: maintenanceRequests,
@@ -236,7 +236,7 @@ function updateNotarisControl(token, payload) {
   }
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
     const rows = sheet.getDataRange().getValues();
 
@@ -330,7 +330,7 @@ function createDummyNotarisPackageGAS(token, payload) {
   });
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const authSS = SpreadsheetApp.openById(authDbId);
     const authSheet = authSS.getSheetByName('Users_Notaris');
     const rows = authSheet.getDataRange().getValues();
@@ -527,21 +527,21 @@ function updateDeveloperPasswordGAS(token, payload) {
   if (!oldPassword) throw new Error('Kata sandi lama Developer wajib diisi.');
   if (newPassword && newPassword.length < 6) throw new Error('Kata sandi baru minimal 6 karakter.');
 
-  const currentHash = getScriptProp('DN_SMART_DEV_PASS_HASH') || '';
+  const currentHash = getScriptProp('Not_PRO_DEV_PASS_HASH') || '';
   if (hashPassword(oldPassword) !== currentHash) {
     throw new Error('Kata sandi lama Developer tidak sesuai.');
   }
 
-  const finalUser = newUsername || String(getScriptProp('DN_SMART_DEV_USER') || session.username);
-  if (newUsername) setScriptProp('DN_SMART_DEV_USER', finalUser);
-  if (newPassword) setScriptProp('DN_SMART_DEV_PASS_HASH', hashPassword(newPassword));
-  if (devEmail) setScriptProp('DN_SMART_DEV_EMAIL', devEmail);
+  const finalUser = newUsername || String(getScriptProp('Not_PRO_DEV_USER') || session.username);
+  if (newUsername) setScriptProp('Not_PRO_DEV_USER', finalUser);
+  if (newPassword) setScriptProp('Not_PRO_DEV_PASS_HASH', hashPassword(newPassword));
+  if (devEmail) setScriptProp('Not_PRO_DEV_EMAIL', devEmail);
 
   session.username = finalUser;
   CacheService.getScriptCache().put('SESI_' + token, JSON.stringify(session), 21600);
 
   let emailSent = false;
-  const recipients = [devEmail || getScriptProp('DN_SMART_DEV_EMAIL') || 'ardinaka.digital@gmail.com']
+  const recipients = [devEmail || getScriptProp('Not_PRO_DEV_EMAIL') || 'ardinaka.digital@gmail.com']
     .concat(extraEmails.split(/[,;\s]+/))
     .map(x => String(x || '').trim())
     .filter((x, idx, arr) => x && x.indexOf('@') > 0 && arr.indexOf(x) === idx);
@@ -557,7 +557,7 @@ function updateDeveloperPasswordGAS(token, payload) {
         [
           { label: 'Username Developer', value: finalUser },
           { label: 'Kata Sandi Baru', value: newPassword ? newPassword : '(Tetap menggunakan sandi lama)' },
-          { label: 'Email Utama Developer', value: devEmail || getScriptProp('DN_SMART_DEV_EMAIL') || '-' },
+          { label: 'Email Utama Developer', value: devEmail || getScriptProp('Not_PRO_DEV_EMAIL') || '-' },
           { label: 'Waktu Perubahan', value: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd MMM yyyy, HH:mm') }
         ]
       );
@@ -568,7 +568,7 @@ function updateDeveloperPasswordGAS(token, payload) {
   return {
     success: true,
     devUsername: finalUser,
-    devEmail: devEmail || getScriptProp('DN_SMART_DEV_EMAIL') || 'ardinaka.digital@gmail.com',
+    devEmail: devEmail || getScriptProp('Not_PRO_DEV_EMAIL') || 'ardinaka.digital@gmail.com',
     emailSent: emailSent,
     message: emailSent
       ? 'Akun Developer diperbarui & notifikasi terkirim ke: ' + recipients.join(', ')
@@ -621,7 +621,7 @@ function permanentDeleteAccountByDevGAS(token, payload) {
   if (!targetId) throw new Error('ID akun tidak valid.');
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
     const rows = sheet.getDataRange().getValues();
 
@@ -718,7 +718,7 @@ function resetNotarisPasswordByDevGAS(token, payload) {
   if (newPassword.length < 6) throw new Error('Kata sandi baru minimal 6 karakter.');
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
     const rows = sheet.getDataRange().getValues();
     let ownerRowIdx = -1;
@@ -778,7 +778,7 @@ function saveMaintenanceSettingsDevGAS(token, payload) {
     if (payload.removeQris) {
       qrisFileId = '';
     } else if (payload.qrisData && payload.qrisData.base64) {
-      const rootId = getScriptProp('DN_SMART_ROOT_ID');
+      const rootId = getScriptProp('Not_PRO_ROOT_ID');
       const rootFolder = DriveApp.getFolderById(rootId);
       const decoded = Utilities.base64Decode(payload.qrisData.base64);
       const mime = payload.qrisData.mimeType || 'image/png';
@@ -802,8 +802,8 @@ function saveMaintenanceSettingsDevGAS(token, payload) {
       quotaWarnRemainingPct: Math.max(1, Math.min(50, Number(payload.quotaWarnRemainingPct !== undefined ? payload.quotaWarnRemainingPct : 10)))
     };
 
-    setScriptProp('DN_SMART_MAINT_CONFIG', JSON.stringify(newCfg));
-    if (devEmail) setScriptProp('DN_SMART_DEV_EMAIL', devEmail);
+    setScriptProp('Not_PRO_MAINT_CONFIG', JSON.stringify(newCfg));
+    if (devEmail) setScriptProp('Not_PRO_DEV_EMAIL', devEmail);
 
     return {
       success: true,
@@ -849,7 +849,7 @@ function approveMaintenanceRequestDevGAS(token, payloadOrReqId) {
   const receiptJpegBase64 = isObj ? String(payloadOrReqId.receiptJpegBase64 || '') : '';
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const authSS = SpreadsheetApp.openById(authDbId);
     const sheets = ensureMaintenanceSheetsGAS_(authSS);
     const reqRows = sheets.sReq.getDataRange().getValues();
@@ -908,12 +908,12 @@ function approveMaintenanceRequestDevGAS(token, payloadOrReqId) {
     let attachmentMeta = null;
     if (receiptJpegBase64) {
       const cleanB64 = receiptJpegBase64.replace(/^data:image\/\w+;base64,/, '');
-      const fileName = 'Kuitansi_DN_Smart_' + reqId + '.jpg';
+      const fileName = 'Kuitansi_Not_PRO_' + reqId + '.jpg';
       const jpgBlob = Utilities.newBlob(Utilities.base64Decode(cleanB64), 'image/jpeg', fileName);
       attachments.push(jpgBlob);
       let fId = '';
       let fUrl = '';
-      const rootId = getScriptProp('DN_SMART_ROOT_ID');
+      const rootId = getScriptProp('Not_PRO_ROOT_ID');
       if (rootId) {
         try {
           const f = DriveApp.getFolderById(rootId).createFile(jpgBlob);
@@ -961,7 +961,7 @@ function pendingNegoMaintenanceRequestDevGAS(token, payload) {
   if (!devNote) throw new Error('Harap isi keterangan / catatan pending negosiasi untuk user.');
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const authSS = SpreadsheetApp.openById(authDbId);
     const sheets = ensureMaintenanceSheetsGAS_(authSS);
     const reqRows = sheets.sReq.getDataRange().getValues();
@@ -1015,7 +1015,7 @@ function rejectMaintenanceRequestDevGAS(token, payloadOrReqId) {
   const devNote = isObj ? String(payloadOrReqId.devNote || '').trim() : '';
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const authSS = SpreadsheetApp.openById(authDbId);
     const sheets = ensureMaintenanceSheetsGAS_(authSS);
     const reqRows = sheets.sReq.getDataRange().getValues();
@@ -1083,7 +1083,7 @@ function sendManualReceiptDevGAS(token, payload) {
   const cleanB64 = receiptJpegBase64.replace(/^data:image\/\w+;base64,/, '');
   const jpgBlob = Utilities.newBlob(Utilities.base64Decode(cleanB64), 'image/jpeg', 'Kuitansi_' + receiptNo + '.jpg');
 
-  const rootId = getScriptProp('DN_SMART_ROOT_ID');
+  const rootId = getScriptProp('Not_PRO_ROOT_ID');
   let driveFileId = '';
   let driveUrl = '';
   if (rootId) {
@@ -1128,7 +1128,7 @@ function sendManualReceiptDevGAS(token, payload) {
 function getTenantDetailByDevGAS(token, notarisId) {
   const session = getSessionFromToken(token);
   if (session.role !== 'Developer') throw new Error('Akses ditolak.');
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
   if (typeof ensureAuthSchemaCols === 'function') ensureAuthSchemaCols(sheet);
   const rows = sheet.getDataRange().getValues();
@@ -1177,7 +1177,7 @@ function updateTenantProfileByDevGAS(token, payload) {
   const sendEmail = Boolean(payload.sendEmail);
 
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
     if (typeof ensureAuthSchemaCols === 'function') ensureAuthSchemaCols(sheet);
     const rows = sheet.getDataRange().getValues();
