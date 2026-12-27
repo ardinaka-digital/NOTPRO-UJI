@@ -171,7 +171,7 @@ function removeStaffRoutingByNotarisId(authSS, notarisId) {
  */
 function getMaintenanceConfigObj() {
   const defCfg = {
-    devEmail: getScriptProp('DN_SMART_DEV_EMAIL') || 'ardinaka.digital@gmail.com',
+    devEmail: getScriptProp('Not_PRO_DEV_EMAIL') || 'ardinaka.digital@gmail.com',
     devWa: '',
     qrisFileId: '',
     bankAccounts: [
@@ -186,7 +186,7 @@ function getMaintenanceConfigObj() {
     warnIntervalDays: 1,
     quotaWarnRemainingPct: 10
   };
-  const raw = getScriptProp('DN_SMART_MAINT_CONFIG');
+  const raw = getScriptProp('Not_PRO_MAINT_CONFIG');
   if (!raw) return defCfg;
   try {
     const parsed = JSON.parse(raw);
@@ -253,7 +253,7 @@ function ensureMaintenanceSheetsGAS_(authSS) {
 
 function logEmailSendGAS_(toEmail, subject, badgeType, status, errorMsg, attachmentMeta) {
   try {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     if (!authDbId) return;
     const authSS = SpreadsheetApp.openById(authDbId);
     const sheets = ensureMaintenanceSheetsGAS_(authSS);
@@ -277,7 +277,7 @@ function logEmailSendGAS_(toEmail, subject, badgeType, status, errorMsg, attachm
 
 function getLatestMaintStatusForNotaris(notarisId, username) {
   try {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
     if (!authDbId || !notarisId) return null;
     const authSS = SpreadsheetApp.openById(authDbId);
     const sReq = authSS.getSheetByName('Maintenance_Requests');
@@ -401,7 +401,7 @@ function sendNotarisNotificationEmail(toEmail, subject, badgeText, title, introT
     <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;box-shadow:0 10px 25px rgba(15,23,42,0.08);">
       <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);padding:26px 28px;border-bottom:4px solid #d97706;">
         <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.45);color:#fcd34d;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;">
-          ${badgeText || 'DN SMART • DIGITAL NOTARIS'}
+          ${badgeText || 'Not PRO • DIGITAL NOTARIS'}
         </div>
         <h1 style="margin:12px 0 4px;color:#ffffff;font-size:21px;font-weight:800;letter-spacing:-0.3px;">${title}</h1>
         <p style="margin:0;color:#cbd5e1;font-size:12px;">Sistem Manajemen Kantor Notaris &amp; PPAT Terintegrasi Cloud</p>
@@ -412,11 +412,11 @@ function sendNotarisNotificationEmail(toEmail, subject, badgeText, title, introT
           ${rowsHtml}
         </table>
         <div style="background:#fffbeb;border-left:4px solid #d97706;padding:12px 14px;border-radius:6px;font-size:12px;color:#78350f;">
-          ${footerNote || 'Harap simpan informasi ini dengan aman. Jika Anda tidak merasa melakukan aktivitas ini, segera hubungi Administrator / Developer DN Smart.'}
+          ${footerNote || 'Harap simpan informasi ini dengan aman. Jika Anda tidak merasa melakukan aktivitas ini, segera hubungi Administrator / Developer Not PRO.'}
         </div>
       </div>
       <div style="background:#0f172a;padding:18px 28px;text-align:center;color:#94a3b8;font-size:11px;line-height:1.6;">
-        Email resmi otomatis dari <strong style="color:#fcd34d;">DN Smart — Digital Notaris Smart</strong>.<br/>
+        Email resmi otomatis dari <strong style="color:#fcd34d;">Not PRO — Notaris Pro</strong>.<br/>
         Dikirim pada ${Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd MMM yyyy, HH:mm')} WIB<br/>
         <span style="color:#cbd5e1;font-weight:700;">Developed by Ardinaka.Digital</span>
       </div>
@@ -428,7 +428,7 @@ function sendNotarisNotificationEmail(toEmail, subject, badgeText, title, introT
       to: cleanEmail,
       subject: subject,
       htmlBody: htmlBody,
-      name: 'DN Smart — Digital Notaris'
+      name: 'Not PRO — Digital Notaris'
     };
     if (attachments && attachments.length) {
       mailOpts.attachments = attachments;
@@ -446,16 +446,16 @@ function sendNotarisNotificationEmail(toEmail, subject, badgeText, title, introT
 /**
  * JALANKAN SEKALI SAJA dari editor Apps Script.
  */
-function initRootDNSmart() {
-  const existingRootId = getScriptProp('DN_SMART_ROOT_ID');
-  const existingAuthId = getScriptProp('DN_SMART_AUTH_DB_ID');
+function initRootNotPRO() {
+  const existingRootId = getScriptProp('Not_PRO_ROOT_ID');
+  const existingAuthId = getScriptProp('Not_PRO_AUTH_DB_ID');
   if (existingRootId && existingAuthId) {
     const authSS = SpreadsheetApp.openById(existingAuthId);
     ensureAuthSchemaCols(authSS.getSheetByName('Users_Notaris'));
     return { status: 'ALREADY_EXISTS', rootId: existingRootId, authDbId: existingAuthId };
   }
 
-  const rootFolder = DriveApp.createFolder('DN - SMART');
+  const rootFolder = DriveApp.createFolder('Not_PRO');
   const authSS = SpreadsheetApp.create('DB_GLOBAL_AUTH');
   DriveApp.getFileById(authSS.getId()).moveTo(rootFolder);
 
@@ -463,13 +463,13 @@ function initRootDNSmart() {
   userSheet.setName('Users_Notaris');
   ensureAuthSchemaCols(userSheet);
 
-  setScriptProp('DN_SMART_ROOT_ID', rootFolder.getId());
-  setScriptProp('DN_SMART_AUTH_DB_ID', authSS.getId());
-  if (!getScriptProp('DN_SMART_DEV_USER')) {
-    setScriptProp('DN_SMART_DEV_USER', 'dev.dnsmart');
+  setScriptProp('Not_PRO_ROOT_ID', rootFolder.getId());
+  setScriptProp('Not_PRO_AUTH_DB_ID', authSS.getId());
+  if (!getScriptProp('Not_PRO_DEV_USER')) {
+    setScriptProp('Not_PRO_DEV_USER', 'dev.NotPRO');
   }
-  if (!getScriptProp('DN_SMART_DEV_PASS_HASH')) {
-    setScriptProp('DN_SMART_DEV_PASS_HASH', hashPassword('devsmart2026'));
+  if (!getScriptProp('Not_PRO_DEV_PASS_HASH')) {
+    setScriptProp('Not_PRO_DEV_PASS_HASH', hashPassword('devsmart2026'));
   }
 
   Logger.log('Inisialisasi DN - SMART sukses! Root ID: ' + rootFolder.getId());
@@ -481,9 +481,9 @@ function initRootDNSmart() {
  */
 function registerNotaris(payload) {
   return runWithLock(function() {
-    const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
-    const rootId = getScriptProp('DN_SMART_ROOT_ID');
-    if (!authDbId || !rootId) throw new Error('Sistem belum diinisialisasi. Jalankan initRootDNSmart() dulu.');
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
+    const rootId = getScriptProp('Not_PRO_ROOT_ID');
+    if (!authDbId || !rootId) throw new Error('Sistem belum diinisialisasi. Jalankan initRootNotPRO() dulu.');
 
     const namaNotaris = String(payload.namaNotaris || '').trim();
     const namaNotarisPpat = String(payload.namaNotarisPpat || namaNotaris).trim();
@@ -571,10 +571,10 @@ function registerNotaris(payload) {
     if (emailNotaris && !payload.skipEmail) {
       emailSent = sendNotarisNotificationEmail(
         emailNotaris,
-        'Selamat Datang di DN Smart — Akun Kantor Notaris Anda Aktif (' + notarisId + ')',
+        'Selamat Datang di Not PRO — Akun Kantor Notaris Anda Aktif (' + notarisId + ')',
         'PENDAFTARAN KANTOR BERHASIL',
-        'Terima Kasih Telah Bergabung di DN Smart',
-        'Yth. <strong>' + namaNotarisPpat + '</strong>,<br/>Terima kasih telah mendaftarkan kantor Anda pada aplikasi <strong>DN Smart (Digital Notaris Smart)</strong>. Workspace Google Drive, database terpisah, dan panel manajemen akta Anda telah berhasil disiapkan. Berikut adalah detail akses akun Anda:',
+        'Terima Kasih Telah Bergabung di Not PRO',
+        'Yth. <strong>' + namaNotarisPpat + '</strong>,<br/>Terima kasih telah mendaftarkan kantor Anda pada aplikasi <strong>Not PRO (Notaris Pro)</strong>. Workspace Google Drive, database terpisah, dan panel manajemen akta Anda telah berhasil disiapkan. Berikut adalah detail akses akun Anda:',
         [
           { label: 'ID Kantor Notaris', value: notarisId },
           { label: 'Nama Kantor', value: namaNotaris },
@@ -609,8 +609,8 @@ function loginUser(payload) {
   const password = String(payload.password || '');
   const passHash = hashPassword(password);
 
-  const devUser = (getScriptProp('DN_SMART_DEV_USER') || '').toLowerCase();
-  const devHash = getScriptProp('DN_SMART_DEV_PASS_HASH') || '';
+  const devUser = (getScriptProp('Not_PRO_DEV_USER') || '').toLowerCase();
+  const devHash = getScriptProp('Not_PRO_DEV_PASS_HASH') || '';
   if (devUser && username === devUser && passHash === devHash) {
     const token = Utilities.getUuid();
     const sessionObj = {
@@ -624,8 +624,8 @@ function loginUser(payload) {
     return { success: true, session: sessionObj, logoDataUrl: '' };
   }
 
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
-  if (!authDbId) throw new Error('Database Auth belum diinisialisasi. Jalankan initRootDNSmart() dulu.');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
+  if (!authDbId) throw new Error('Database Auth belum diinisialisasi. Jalankan initRootNotPRO() dulu.');
 
   const authSS = SpreadsheetApp.openById(authDbId);
   const sheet = authSS.getSheetByName('Users_Notaris');
@@ -835,7 +835,7 @@ function updateOwnPasswordGAS(token, payload) {
     }
 
     if (!updatedInStaffSheet) {
-      const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+      const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
       const sheet = SpreadsheetApp.openById(authDbId).getSheetByName('Users_Notaris');
       const rows = sheet.getDataRange().getValues();
       let targetRowIdx = -1;
@@ -860,10 +860,10 @@ function updateOwnPasswordGAS(token, payload) {
     if (sendEmail && targetEmail && typeof sendNotarisNotificationEmail === 'function') {
       sendNotarisNotificationEmail(
         targetEmail,
-        'Konfirmasi Perubahan Kata Sandi Akun — DN Smart',
+        'Konfirmasi Perubahan Kata Sandi Akun — Not PRO',
         'KEAMANAN AKUN & KATA SANDI',
         'Kata Sandi Akun Anda Berhasil Diperbarui',
-        'Yth. <strong>' + userNameDisplay + '</strong>,<br/>Kata sandi untuk akun <strong>DN Smart</strong> Anda baru saja diperbarui. Berikut ringkasan informasi akun Anda:',
+        'Yth. <strong>' + userNameDisplay + '</strong>,<br/>Kata sandi untuk akun <strong>Not PRO</strong> Anda baru saja diperbarui. Berikut ringkasan informasi akun Anda:',
         [
           { label: 'Nama Pengguna', value: userNameDisplay },
           { label: 'Username Login', value: userLogin },
@@ -918,7 +918,7 @@ function resumeSessionGAS(token) {
 function logNotificationAckGAS(token, notifType, detail) {
   const session = getSessionFromToken(token);
   if (!session || session.role === 'Developer') return { success: false };
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   if (!authDbId) return { success: false };
 
   return runWithLock(function() {
@@ -967,7 +967,7 @@ function submitMaintenanceRenewalGAS(token, payload) {
   if (!session) {
     throw new Error('Sesi tidak valid. Silakan login kembali.');
   }
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   if (!authDbId) throw new Error('Database Auth belum siap.');
 
   return runWithLock(function() {
@@ -979,7 +979,7 @@ function submitMaintenanceRenewalGAS(token, payload) {
     let buktiFileId = '';
     let buktiUrl = '';
     if (payload.buktiData && payload.buktiData.base64) {
-      const rootId = getScriptProp('DN_SMART_ROOT_ID');
+      const rootId = getScriptProp('Not_PRO_ROOT_ID');
       const targetFolder = session.rootFolderId ? DriveApp.getFolderById(session.rootFolderId) : DriveApp.getFolderById(rootId);
       const decoded = Utilities.base64Decode(payload.buktiData.base64);
       const mime = payload.buktiData.mimeType || 'image/png';
@@ -1021,7 +1021,7 @@ function submitMaintenanceRenewalGAS(token, payload) {
         'Konfirmasi Perpanjangan Pemeliharaan — ' + (session.namaNotarisPpat || session.namaNotaris) + ' (' + reqId + ')',
         'KONFIRMASI PERPANJANGAN PEMELIHARAAN',
         'Permintaan Perpanjangan Baru Masuk',
-        'Kantor Notaris berikut baru saja mengirimkan konfirmasi pembayaran pemeliharaan sistem <strong>DN Smart</strong>:',
+        'Kantor Notaris berikut baru saja mengirimkan konfirmasi pembayaran pemeliharaan sistem <strong>Not PRO</strong>:',
         [
           { label: 'ID Request', value: reqId },
           { label: 'ID & Nama Kantor', value: session.notarisId + ' — ' + (session.namaNotarisPpat || session.namaNotaris) },
@@ -1091,7 +1091,7 @@ function forgotPasswordResetGAS(payload) {
     throw new Error('Format alamat email tidak valid.');
   }
 
-  const authDbId = getScriptProp('DN_SMART_AUTH_DB_ID');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
   if (!authDbId) throw new Error('Database Auth belum siap.');
 
   return runWithLock(function() {
@@ -1121,7 +1121,7 @@ function forgotPasswordResetGAS(payload) {
         uSheet.getRange(i + 1, 4).setValue(tempHash);
         sendNotarisNotificationEmail(
           regEmail,
-          'Reset Kata Sandi (Lupa Password) — DN Smart (@' + username + ')',
+          'Reset Kata Sandi (Lupa Password) — Not PRO (@' + username + ')',
           'RESET KATA SANDI AKUN',
           'Kata Sandi Sementara Akun Anda',
           'Yth. <strong>' + String(r[16] || r[1]) + '</strong>,<br/>Permintaan reset kata sandi untuk akun Anda telah terverifikasi. Gunakan kata sandi sementara berikut untuk masuk:',
@@ -1161,7 +1161,7 @@ function forgotPasswordResetGAS(payload) {
               sSt.getRange(j + 1, 4).setValue(tempHash);
               sendNotarisNotificationEmail(
                 regEmail,
-                'Reset Kata Sandi (Lupa Password) — DN Smart (@' + username + ')',
+                'Reset Kata Sandi (Lupa Password) — Not PRO (@' + username + ')',
                 'RESET KATA SANDI KARYAWAN',
                 'Kata Sandi Sementara Akun Anda',
                 'Yth. <strong>' + String(stRows[j][1]) + '</strong>,<br/>Permintaan reset kata sandi untuk akun karyawan Anda telah terverifikasi. Gunakan kata sandi sementara berikut untuk masuk:',

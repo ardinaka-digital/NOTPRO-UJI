@@ -1602,7 +1602,7 @@
 
     ctx.fillStyle = '#64748b';
     ctx.font = '15px Arial, sans-serif';
-    ctx.fillText('DN Smart — Digital Notaris Cloud', 52, height - 28);
+    ctx.fillText('Not PRO — Digital Notaris Cloud', 52, height - 28);
 
     return canvas.toDataURL('image/jpeg', 0.93);
   }
@@ -1614,7 +1614,7 @@
     const jpgDataUrl = includeImg ? buildOrderSummaryJpgDataUrl(p) : '';
     if (typeof window.dnShareToWhatsAppHybrid === 'function') {
       window.dnShareToWhatsAppHybrid({
-        title: 'Simulasi Order — ' + (p.konsumen || 'DN Smart'),
+        title: 'Simulasi Order — ' + (p.konsumen || 'Not PRO'),
         caption: caption,
         jpgDataUrl: jpgDataUrl,
         jpgFilename: 'Simulasi_' + (p.konsumen || 'Order').replace(/\s+/g, '_') + '.jpg',
@@ -1637,7 +1637,7 @@
     const jpgDataUrl = (includeImg && dnWaModalPayload) ? buildOrderSummaryJpgDataUrl(dnWaModalPayload) : '';
     if (typeof window.dnShareToWhatsAppHybrid === 'function') {
       window.dnShareToWhatsAppHybrid({
-        title: 'Draft Order — ' + (dnWaModalPayload?.konsumen || 'DN Smart'),
+        title: 'Draft Order — ' + (dnWaModalPayload?.konsumen || 'Not PRO'),
         caption: caption,
         jpgDataUrl: jpgDataUrl,
         jpgFilename: 'Draft_' + (dnWaModalPayload?.konsumen || 'Order').replace(/\s+/g, '_') + '.jpg',

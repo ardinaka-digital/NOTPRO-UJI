@@ -289,10 +289,10 @@ function updateOfficeProfileMenu4GAS(token, payload) {
     if (emailNotaris && typeof sendNotarisNotificationEmail === 'function') {
       sendNotarisNotificationEmail(
         emailNotaris,
-        'Konfirmasi Pembaruan Profil Kantor Notaris — DN Smart',
+        'Konfirmasi Pembaruan Profil Kantor Notaris — Not PRO',
         'PEMBARUAN PROFIL KANTOR',
         'Profil Kantor & Kop Cetakan Diperbarui',
-        'Yth. <strong>' + namaPpat + '</strong>,<br/>Informasi profil kantor dan kop surat PDF Anda pada <strong>DN Smart</strong> telah berhasil diperbarui:',
+        'Yth. <strong>' + namaPpat + '</strong>,<br/>Informasi profil kantor dan kop surat PDF Anda pada <strong>Not PRO</strong> telah berhasil diperbarui:',
         [
           { label: 'Nama Kantor', value: namaNotaris },
           { label: 'Nama Notaris & PPAT', value: namaPpat },
@@ -491,7 +491,7 @@ function deleteStaffPermanentMenu4GAS(token, staffId) {
     if (deletedInfo.email && typeof sendNotarisNotificationEmail === 'function') {
       sendNotarisNotificationEmail(
         deletedInfo.email,
-        'Pemberitahuan Penghapusan Akun Staf — DN Smart',
+        'Pemberitahuan Penghapusan Akun Staf — Not PRO',
         'PENGHAPUSAN AKUN STAF',
         'Akun Staf Anda Telah Dihapus Permanen',
         'Yth. <strong>' + deletedInfo.nama + '</strong>,<br/>Akun staf Anda pada kantor <strong>' + (session.namaNotarisPpat || session.namaNotaris) + '</strong> telah dihapus secara permanen oleh Owner Notaris.',

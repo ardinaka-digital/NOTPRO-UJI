@@ -270,10 +270,10 @@ function updateNotarisControl(token, payload) {
       const quotaLabel = newQuotaMb >= 1024 ? (newQuotaMb / 1024).toFixed(2) + ' GB' : newQuotaMb + ' MB';
       sendNotarisNotificationEmail(
         ownerInfo.email,
-        'Konfirmasi Pembaruan Status & Kuota Akun DN Smart (' + targetId + ')',
+        'Konfirmasi Pembaruan Status & Kuota Akun Not PRO (' + targetId + ')',
         'PEMBARUAN STATUS & KUOTA AKUN',
         'Konfirmasi Perubahan Akun Kantor Anda',
-        'Yth. <strong>' + ownerInfo.namaPpat + '</strong>,<br/>Pengaturan lisensi, masa aktif, atau kapasitas penyimpanan cloud kantor Anda pada <strong>DN Smart</strong> baru saja diperbarui oleh Developer:',
+        'Yth. <strong>' + ownerInfo.namaPpat + '</strong>,<br/>Pengaturan lisensi, masa aktif, atau kapasitas penyimpanan cloud kantor Anda pada <strong>Not PRO</strong> baru saja diperbarui oleh Developer:',
         [
           { label: 'ID Kantor Notaris', value: targetId },
           { label: 'Status Akun', value: newStatus },
@@ -307,7 +307,7 @@ function createDummyNotarisPackageGAS(token, payload) {
   const namaKantor = String(payload.namaNotaris || ('Kantor Notaris Demo ' + suffix)).trim();
   const namaPpat = String(payload.namaNotarisPpat || (namaKantor + ' — Notaris & PPAT')).trim();
   const namaPegawai = String(payload.namaPegawai || ('Staf Admin Demo ' + suffix)).trim();
-  const emailNotaris = String(payload.emailNotaris || (ownerUsername.replace(/[^a-z0-9]/g, '') + '@dnsmart.local')).trim().toLowerCase();
+  const emailNotaris = String(payload.emailNotaris || (ownerUsername.replace(/[^a-z0-9]/g, '') + '@NotPRO.local')).trim().toLowerCase();
   const noWa = String(payload.noWa || ('08123456' + suffix)).replace(/[^\d+]/g, '') || ('08123456' + suffix);
   const alamatKantor = String(payload.alamatKantor || ('Jl. Engku Putri No. ' + suffix + ', Batam Kota')).trim();
   const maxStaffLimit = Math.max(1, Math.floor(Number(payload.maxStaffLimit) || 5));
@@ -376,7 +376,7 @@ function createDummyNotarisPackageGAS(token, payload) {
       sStaffDemo.getRange(sRowIdx, 8).setNumberFormat('@');
       sStaffDemo.getRange(sRowIdx, 1, 1, 10).setValues([[
         staffId, namaPegawai, staffUsername, hashPassword(staffPass), 'Staf / Karyawan',
-        'AKTIF', 'staf.' + cleanUser + '@dnsmart.local', '08199887' + suffix, nowStr, JSON.stringify(staffPerms)
+        'AKTIF', 'staf.' + cleanUser + '@NotPRO.local', '08199887' + suffix, nowStr, JSON.stringify(staffPerms)
       ]]);
       if (typeof upsertStaffRouting === 'function') {
         upsertStaffRouting(authSS, staffUsername, notarisId, String(ownerRow[7]), staffId);
@@ -550,10 +550,10 @@ function updateDeveloperPasswordGAS(token, payload) {
     recipients.forEach(rcp => {
       sendNotarisNotificationEmail(
         rcp,
-        'Konfirmasi Update Akun & Password Developer — DN Smart (Ardinaka Digital)',
+        'Konfirmasi Update Akun & Password Developer — Not PRO (Ardinaka Digital)',
         'KEAMANAN AKUN DEVELOPER',
-        'Akun Developer DN Smart Diperbarui',
-        'Halo <strong>Ardinaka Digital / Developer</strong>,<br/>Informasi akun akses panel kontrol <strong>DN Smart</strong> baru saja diperbarui:',
+        'Akun Developer Not PRO Diperbarui',
+        'Halo <strong>Ardinaka Digital / Developer</strong>,<br/>Informasi akun akses panel kontrol <strong>Not PRO</strong> baru saja diperbarui:',
         [
           { label: 'Username Developer', value: finalUser },
           { label: 'Kata Sandi Baru', value: newPassword ? newPassword : '(Tetap menggunakan sandi lama)' },
@@ -740,10 +740,10 @@ function resetNotarisPasswordByDevGAS(token, payload) {
     if (sendEmail && email && typeof sendNotarisNotificationEmail === 'function') {
       sendNotarisNotificationEmail(
         email,
-        'Pembaruan Kata Sandi Akun Notaris — DN Smart',
+        'Pembaruan Kata Sandi Akun Notaris — Not PRO',
         'PEMBARUAN KATA SANDI',
         'Kata Sandi Akun Kantor Anda Diperbarui',
-        'Yth. <strong>' + String(ownerRow[16] || ownerRow[1]) + '</strong>,<br/>Developer telah memperbarui kata sandi akun Owner kantor Anda pada <strong>DN Smart</strong>:',
+        'Yth. <strong>' + String(ownerRow[16] || ownerRow[1]) + '</strong>,<br/>Developer telah memperbarui kata sandi akun Owner kantor Anda pada <strong>Not PRO</strong>:',
         [
           { label: 'ID Kantor', value: targetId },
           { label: 'Username Login', value: String(ownerRow[2]) },
@@ -782,7 +782,7 @@ function saveMaintenanceSettingsDevGAS(token, payload) {
       const rootFolder = DriveApp.getFolderById(rootId);
       const decoded = Utilities.base64Decode(payload.qrisData.base64);
       const mime = payload.qrisData.mimeType || 'image/png';
-      const blob = Utilities.newBlob(decoded, mime, 'QRIS_DNSMART_' + Date.now() + '.png');
+      const blob = Utilities.newBlob(decoded, mime, 'QRIS_NotPRO_' + Date.now() + '.png');
       qrisFileId = rootFolder.createFile(blob).getId();
     }
 
@@ -935,12 +935,12 @@ function approveMaintenanceRequestDevGAS(token, payloadOrReqId) {
       if (devNote) rowsEmail.push({ label: 'Catatan Developer', value: devNote });
       emailSentOk = sendNotarisNotificationEmail(
         ownerEmail,
-        'Kuitansi & Perpanjangan Pemeliharaan Disetujui — DN Smart (' + notarisId + ')',
+        'Kuitansi & Perpanjangan Pemeliharaan Disetujui — Not PRO (' + notarisId + ')',
         'PERPANJANGAN PEMELIHARAAN DISETUJUI',
         'Masa Pemeliharaan Kantor Anda Telah Diperpanjang',
         'Yth. <strong>' + ownerName + '</strong>,<br/>Pembayaran pemeliharaan Anda telah diverifikasi dan disetujui. Terlampir kuitansi resmi dalam format JPG.',
         rowsEmail,
-        'Terima kasih atas kepercayaan Anda menggunakan layanan DN Smart.',
+        'Terima kasih atas kepercayaan Anda menggunakan layanan Not PRO.',
         attachments,
         attachmentMeta
       );
@@ -988,7 +988,7 @@ function pendingNegoMaintenanceRequestDevGAS(token, payload) {
         if (ownerEmail && typeof sendNotarisNotificationEmail === 'function') {
           sendNotarisNotificationEmail(
             ownerEmail,
-            'Pembaruan Status Perpanjangan (Pending / Negosiasi) — DN Smart (' + notarisId + ')',
+            'Pembaruan Status Perpanjangan (Pending / Negosiasi) — Not PRO (' + notarisId + ')',
             'STATUS PERPANJANGAN: PENDING / NEGOSIASI',
             'Konfirmasi Perpanjangan Memerlukan Tindak Lanjut',
             'Yth. <strong>' + ownerName + '</strong>,<br/>Pengajuan perpanjangan pemeliharaan Anda saat ini berstatus <strong>Pending / Negosiasi</strong> dengan catatan dari Developer:',
@@ -1042,7 +1042,7 @@ function rejectMaintenanceRequestDevGAS(token, payloadOrReqId) {
         if (ownerEmail && typeof sendNotarisNotificationEmail === 'function') {
           sendNotarisNotificationEmail(
             ownerEmail,
-            'Pengajuan Perpanjangan Ditolak — DN Smart (' + notarisId + ')',
+            'Pengajuan Perpanjangan Ditolak — Not PRO (' + notarisId + ')',
             'STATUS PERPANJANGAN: DITOLAK',
             'Pengajuan Perpanjangan Belum Dapat Disetujui',
             'Yth. <strong>' + ownerName + '</strong>,<br/>Mohon maaf, pengajuan perpanjangan pemeliharaan Anda belum dapat kami setujui:',
@@ -1051,7 +1051,7 @@ function rejectMaintenanceRequestDevGAS(token, payloadOrReqId) {
               { label: 'Paket Diajukan', value: String(reqRows[i][4]) },
               { label: 'Alasan / Catatan', value: devNote || 'Bukti atau nominal pembayaran belum sesuai.' }
             ],
-            'Silakan lakukan konfirmasi ulang atau hubungi Developer DN Smart.'
+            'Silakan lakukan konfirmasi ulang atau hubungi Developer Not PRO.'
           );
         }
         return { success: true, message: 'Request ' + reqId + ' ditandai DITOLAK dan email pemberitahuan telah dikirim.' };
@@ -1098,14 +1098,14 @@ function sendManualReceiptDevGAS(token, payload) {
   if (typeof sendNotarisNotificationEmail === 'function') {
     sendNotarisNotificationEmail(
       emailTujuan,
-      'Kuitansi Pembayaran Resmi — DN Smart (' + receiptNo + ')',
+      'Kuitansi Pembayaran Resmi — Not PRO (' + receiptNo + ')',
       'KUITANSI PEMBAYARAN RESMI',
-      'Kuitansi Pembayaran Layanan DN Smart',
+      'Kuitansi Pembayaran Layanan Not PRO',
       'Yth. <strong>' + namaKantor + '</strong>,<br/>Terima kasih atas pembayaran Anda. Terlampir kuitansi resmi pembayaran dalam format JPG:',
       [
         { label: 'No. Kuitansi', value: receiptNo },
         { label: 'Kantor / Penerima', value: namaKantor + (notarisId ? ' (' + notarisId + ')' : '') },
-        { label: 'Keterangan', value: keterangan || 'Pemeliharaan / Layanan Cloud DN Smart' },
+        { label: 'Keterangan', value: keterangan || 'Pemeliharaan / Layanan Cloud Not PRO' },
         { label: 'Nominal', value: 'Rp ' + Math.round(nominal).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') },
         { label: 'Metode Pembayaran', value: metodeBayar }
       ],
@@ -1194,10 +1194,10 @@ function updateTenantProfileByDevGAS(token, payload) {
           if (email && typeof sendNotarisNotificationEmail === 'function') {
             const ok = sendNotarisNotificationEmail(
               email,
-              'Pembaruan Profil Kantor Notaris — DN Smart (' + notarisId + ')',
+              'Pembaruan Profil Kantor Notaris — Not PRO (' + notarisId + ')',
               'PEMBARUAN PROFIL KANTOR',
               'Data Profil Kantor Anda Telah Diperbarui',
-              'Yth. <strong>' + (namaNotarisPpat || namaNotaris || notarisId) + '</strong>,<br/>Developer telah memperbarui data profil kantor Anda pada sistem <strong>DN Smart</strong>:',
+              'Yth. <strong>' + (namaNotarisPpat || namaNotaris || notarisId) + '</strong>,<br/>Developer telah memperbarui data profil kantor Anda pada sistem <strong>Not PRO</strong>:',
               [
                 { label: 'ID Kantor', value: notarisId },
                 { label: 'Nama Kantor', value: namaNotaris || String(rows[i][1]) },

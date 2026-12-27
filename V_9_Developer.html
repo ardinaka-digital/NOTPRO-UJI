@@ -251,7 +251,7 @@
             </div>
             <div>
               <label class="block font-bold text-slate-300 mb-1">Keterangan Pembayaran (Bebas Diisi Developer) *</label>
-              <input type="text" id="dev-kwt-desc" value="Perpanjangan Pemeliharaan Sistem DN Smart" oninput="previewDevReceiptJpg()" placeholder="Misal: Perpanjangan 3 Bulan / Upgrade Kuota 10 GB" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+              <input type="text" id="dev-kwt-desc" value="Perpanjangan Pemeliharaan Sistem Not PRO" oninput="previewDevReceiptJpg()" placeholder="Misal: Perpanjangan 3 Bulan / Upgrade Kuota 10 GB" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
             </div>
             <div class="flex flex-wrap gap-2 pt-1">
               <button type="button" onclick="previewDevReceiptJpg()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Refresh Preview JPG</button>
@@ -573,7 +573,7 @@
       </div>
       <div>
         <label class="block font-bold text-slate-300 mb-1">Email Kantor (Opsional)</label>
-        <input type="email" id="dev-dum-email" placeholder="Default: username@dnsmart.local" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        <input type="email" id="dev-dum-email" placeholder="Default: username@NotPRO.local" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
       </div>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <div>
@@ -1243,7 +1243,7 @@
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 36px Arial, sans-serif';
-    ctx.fillText('DN Smart — Digital Notaris Smart', 72, 120);
+    ctx.fillText('Not PRO — Notaris Pro', 72, 120);
 
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '16px Arial, sans-serif';
@@ -1267,7 +1267,7 @@
       ['Telah Terima Dari', opts.namaKantor || '-'],
       ['ID Kantor Notaris', opts.notarisId || '-'],
       ['Metode Pembayaran', opts.metodeBayar || 'Transfer / QRIS'],
-      ['Untuk Pembayaran', opts.keterangan || 'Pemeliharaan Sistem DN Smart']
+      ['Untuk Pembayaran', opts.keterangan || 'Pemeliharaan Sistem Not PRO']
     ];
     let y = 262;
     rows.forEach(([lbl, val]) => {
@@ -1311,7 +1311,7 @@
     // Outer Footer OUTSIDE the receipt card box
     ctx.fillStyle = '#475569';
     ctx.font = '16px Arial, sans-serif';
-    ctx.fillText('Dokumen ini diterbitkan secara elektronik oleh sistem DN Smart (' + devEmailTxt + ').', 36, 722);
+    ctx.fillText('Dokumen ini diterbitkan secara elektronik oleh sistem Not PRO (' + devEmailTxt + ').', 36, 722);
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 18px Arial, sans-serif';
     ctx.textAlign = 'right';
@@ -1339,7 +1339,7 @@
       notarisId: id,
       nominal: Number(document.getElementById('dev-kwt-nominal')?.value || 0),
       metodeBayar: document.getElementById('dev-kwt-method')?.value || 'QRIS / Transfer',
-      keterangan: document.getElementById('dev-kwt-desc')?.value || 'Pemeliharaan Sistem DN Smart',
+      keterangan: document.getElementById('dev-kwt-desc')?.value || 'Pemeliharaan Sistem Not PRO',
       tanggal: new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' })
     });
     const img = document.getElementById('dev-kwt-preview-img');
@@ -1351,14 +1351,14 @@
   function shareDevReceiptToWhatsApp() {
     const id = document.getElementById('dev-kwt-tenant')?.value || '';
     const t = devTenantsCache.find(x => x.notarisId === id);
-    const keterangan = document.getElementById('dev-kwt-desc')?.value.trim() || 'Pemeliharaan Sistem DN Smart';
+    const keterangan = document.getElementById('dev-kwt-desc')?.value.trim() || 'Pemeliharaan Sistem Not PRO';
     const nominal = Number(document.getElementById('dev-kwt-nominal')?.value || 0);
     const metodeBayar = document.getElementById('dev-kwt-method')?.value.trim() || 'QRIS / Transfer';
     const dataUrl = previewDevReceiptJpg();
-    const caption = `*KUITANSI PEMBAYARAN DN SMART*\nKantor: *${t ? t.namaNotaris : id}*\nKeterangan: ${keterangan}\nNominal: *Rp ${Math.round(nominal).toLocaleString('id-ID')}*\nMetode: ${metodeBayar}\n\n_Developed by Ardinaka.Digital_`;
+    const caption = `*KUITANSI PEMBAYARAN Not PRO*\nKantor: *${t ? t.namaNotaris : id}*\nKeterangan: ${keterangan}\nNominal: *Rp ${Math.round(nominal).toLocaleString('id-ID')}*\nMetode: ${metodeBayar}\n\n_Developed by Ardinaka.Digital_`;
     if (typeof window.dnShareToWhatsAppHybrid === 'function') {
       window.dnShareToWhatsAppHybrid({
-        title: 'Kuitansi DN Smart — ' + (t ? t.namaNotaris : id),
+        title: 'Kuitansi Not PRO — ' + (t ? t.namaNotaris : id),
         caption: caption,
         jpgDataUrl: dataUrl,
         jpgFilename: 'Kuitansi_DN_Smart_' + (id || 'Kantor') + '.jpg',
