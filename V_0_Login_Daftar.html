@@ -35,7 +35,7 @@
     <div class="flex justify-center -mb-7 relative z-20">
       <div class="gold-emblem-glow w-16 h-16 rounded-full bg-gradient-to-br from-gold-300 via-gold-500 to-gold-700 p-[2.5px] shadow-xl">
         <div class="w-full h-full rounded-full bg-white dark:bg-obsidian-950 border border-gold-400/60 flex items-center justify-center">
-          <i data-lucide="scale" class="w-8 h-8 text-gold-700 dark:text-gold-400"></i>
+          <svg class="w-9 h-9 text-gold-700 dark:text-gold-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 46C16 42 26 42 32 47C38 42 48 42 56 46V54C48 50 38 50 32 55C26 50 16 50 8 54V46Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 47V55" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M32 10V40M15 19H49" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="10" r="2.6" fill="currentColor"/><path d="M15 19L10 31H20L15 19Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.5 31C9.5 34 12 36.2 15 36.2C18 36.2 20.5 34 20.5 31H9.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M49 19L44 31H54L49 19Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M43.5 31C43.5 34 46 36.2 49 36.2C52 36.2 54.5 34 54.5 31H43.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M32 19L37.5 31.5L32 43L26.5 31.5L32 19Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M32 19V30" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="32" cy="31.5" r="1.6" fill="currentColor"/></svg>
         </div>
       </div>
     </div>
@@ -106,6 +106,19 @@
     <form id="register-form" onsubmit="submitRegisterGAS(event)" class="hidden p-6 space-y-3">
       <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl p-3 text-[11px] text-blue-900 dark:text-blue-200">
         Otomatis menyiapkan penyimpanan cloud, 3 database terpisah, menyimpan Logo untuk seluruh cetakan PDF, serta mengirim detail akun ke Email Anda.
+      </div>
+      <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 rounded-xl p-3 space-y-2">
+        <label class="block text-[11px] font-extrabold text-amber-900 dark:text-amber-200 uppercase">Kode Daftar / Verifikasi Pendaftaran *</label>
+        <div class="flex gap-2">
+          <input type="text" id="reg-code" required placeholder="Contoh: DUMMY-NOTPRO" autocomplete="off"
+            oninput="this.value = this.value.toUpperCase();"
+            class="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-slate-900 dark:text-white rounded-xl text-xs font-extrabold tracking-wider uppercase outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="button" id="btn-check-reg-code" onclick="checkRegisterCodeUI()"
+            class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition">
+            Cek Kode
+          </button>
+        </div>
+        <div id="reg-code-info" class="hidden text-[11px] font-semibold rounded-lg px-2.5 py-1.5"></div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
@@ -419,6 +432,41 @@
       .loginUser(payload);
   }
 
+
+  function checkRegisterCodeUI() {
+    const inp = document.getElementById('reg-code');
+    const info = document.getElementById('reg-code-info');
+    const btn = document.getElementById('btn-check-reg-code');
+    const code = (inp?.value || '').trim().toUpperCase();
+    if (!code) {
+      info.className = 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-rose-100 text-rose-800';
+      info.textContent = 'Masukkan Kode Daftar terlebih dahulu.';
+      info.classList.remove('hidden');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Mengecek...';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.textContent = 'Cek Kode';
+        info.className = res.category === 'DUMMY'
+          ? 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-amber-100 text-amber-900 border border-amber-300'
+          : 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300';
+        const sisaText = res.remainingUses >= 0 ? (' | Sisa pakai: ' + res.remainingUses) : ' | Kuota pakai: Bebas';
+        info.textContent = '✓ Valid [' + res.category + '] • ' + (res.label || res.code) + ' • Kuota: ' + res.quotaLabel + ' • Maks. ' + res.maxStaffLimit + ' staf • ' + res.expiredDays + ' hari' + sisaText;
+        info.classList.remove('hidden');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.textContent = 'Cek Kode';
+        info.className = 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-rose-100 text-rose-800 border border-rose-300';
+        info.textContent = '✕ ' + (err.message || 'Kode Daftar tidak valid.');
+        info.classList.remove('hidden');
+      })
+      .verifyRegisterCodePublicGAS(code);
+  }
+
   function submitRegisterGAS(e) {
     e.preventDefault();
     const btn = document.getElementById('btn-reg-submit');
@@ -426,6 +474,7 @@
     btn.textContent = 'Menyiapkan Drive, DB & Mengirim Email...';
 
     const payload = {
+      registerCode: (document.getElementById('reg-code')?.value || '').trim().toUpperCase(),
       namaNotaris: document.getElementById('reg-nama').value,
       namaNotarisPpat: document.getElementById('reg-nama-ppat').value,
       alamatKantor: document.getElementById('reg-alamat').value,
@@ -445,6 +494,7 @@
         document.getElementById('register-form').reset();
         regLogoPayload = null;
         document.getElementById('reg-logo-preview').classList.add('hidden');
+        const rcInfo = document.getElementById('reg-code-info'); if (rcInfo) rcInfo.classList.add('hidden');
         switchAuthTab('login');
       })
       .withFailureHandler(function(err) {
@@ -456,4 +506,3 @@
       .registerNotaris(payload);
   }
 </script>
-

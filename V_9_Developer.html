@@ -52,6 +52,10 @@
         <span>Kontrol Masa Aktif, Pembayaran &amp; Notifikasi</span>
         <span id="dev-pending-req-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
       </button>
+      <button type="button" id="dev-tab-btn-codes" onclick="switchDevTab('codes')"
+        class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition flex items-center gap-2">
+        <span>Kode Daftar &amp; Limit</span>
+      </button>
     </div>
 
     <div id="dev-tab-tenants" class="space-y-6">
@@ -331,6 +335,90 @@
         </div>
       </div>
     </div><!-- end dev-tab-control -->
+
+    <!-- TAB 3: KODE DAFTAR / VERIFIKASI PENDAFTARAN -->
+    <div id="dev-tab-codes" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Kelola Kode Daftar &amp; Limit Akun (Dummy / Produksi)</h3>
+            <p class="text-[11px] text-slate-400">Calon pendaftar wajib memasukkan Kode Daftar yang aktif. Kuota penyimpanan (KB/MB), maks. user staf, dan masa aktif otomatis mengikuti kode yang digunakan.</p>
+          </div>
+          <button type="button" onclick="loadRegisterCodesDev()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Refresh</button>
+        </div>
+
+        <form id="dev-regcode-form" onsubmit="submitSaveRegisterCodeDev(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-xs">
+          <input type="hidden" id="rc-original-code" value="" />
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kode Daftar *</label>
+            <input type="text" id="rc-code" required placeholder="DUMMY-TEST1" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white font-extrabold tracking-wider uppercase outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Label / Keterangan</label>
+            <input type="text" id="rc-label" placeholder="Akun Demo / Trial Klien"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kategori Akun *</label>
+            <select id="rc-category" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white font-bold outline-none focus:border-amber-500">
+              <option value="DUMMY">DUMMY (Uji Coba)</option>
+              <option value="PRODUKSI">PRODUKSI (Klien Asli)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Batas Memori (KB / MB) *</label>
+            <div class="flex gap-1.5">
+              <input type="number" id="rc-quota-val" step="any" min="1" required value="5"
+                class="flex-1 min-w-0 px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white font-bold outline-none focus:border-amber-500" />
+              <select id="rc-quota-unit" class="w-16 px-2 py-2 bg-slate-900 border border-slate-700 rounded-lg text-amber-300 font-extrabold outline-none">
+                <option value="MB">MB</option>
+                <option value="KB">KB</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Maks. User Staf *</label>
+            <input type="number" id="rc-max-staff" min="1" required value="2"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Masa Aktif (Hari) *</label>
+            <input type="number" id="rc-exp-days" min="1" required value="7"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Batas Pakai (0 = Bebas)</label>
+            <input type="number" id="rc-max-uses" min="0" required value="0"
+              class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="submit" id="btn-save-rc" class="flex-1 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition">Simpan Kode</button>
+            <button type="button" onclick="resetRegisterCodeFormDev()" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Reset</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto border border-slate-800 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+              <tr>
+                <th class="px-3 py-2.5">Kode &amp; Label</th>
+                <th class="px-3 py-2.5">Kategori</th>
+                <th class="px-3 py-2.5">Limit Memori</th>
+                <th class="px-3 py-2.5">Maks. Staf</th>
+                <th class="px-3 py-2.5">Aktif</th>
+                <th class="px-3 py-2.5">Terpakai</th>
+                <th class="px-3 py-2.5">Status</th>
+                <th class="px-3 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dev-regcodes-tbody" class="divide-y divide-slate-800 text-slate-200">
+              <tr><td colspan="8" class="py-6 text-center text-slate-400">Buka tab ini untuk memuat daftar kode...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- end dev-tab-codes -->
 
   </div>
 </div>
@@ -656,11 +744,14 @@
 
   function switchDevTab(tab) {
     const isCtrl = tab === 'control';
+    const isCodes = tab === 'codes';
     const p1 = document.getElementById('dev-tab-tenants');
     const p2 = document.getElementById('dev-tab-control');
-    p1?.classList.toggle('hidden', isCtrl);
+    const p3 = document.getElementById('dev-tab-codes');
+    p1?.classList.toggle('hidden', isCtrl || isCodes);
     p2?.classList.toggle('hidden', !isCtrl);
-    const activePanel = isCtrl ? p2 : p1;
+    p3?.classList.toggle('hidden', !isCodes);
+    const activePanel = isCodes ? p3 : (isCtrl ? p2 : p1);
     if (activePanel) {
       activePanel.classList.remove('fade-slide-in');
       void activePanel.offsetWidth;
@@ -668,12 +759,153 @@
     }
     const b1 = document.getElementById('dev-tab-btn-tenants');
     const b2 = document.getElementById('dev-tab-btn-control');
-    if (isCtrl) {
-      b1.className = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition';
-      b2.className = 'px-4 py-2 rounded-xl text-xs font-extrabold btn-gold-luxury transition flex items-center gap-2';
+    const b3 = document.getElementById('dev-tab-btn-codes');
+    const activeCls = 'px-4 py-2 rounded-xl text-xs font-extrabold btn-gold-luxury transition flex items-center gap-2';
+    const idleCls = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition flex items-center gap-2';
+    if (b1) b1.className = (!isCtrl && !isCodes) ? activeCls : idleCls;
+    if (b2) b2.className = isCtrl ? activeCls : idleCls;
+    if (b3) b3.className = isCodes ? activeCls : idleCls;
+    if (isCodes) loadRegisterCodesDev();
+  }
+
+  let devRegisterCodesCache = [];
+
+  function loadRegisterCodesDev() {
+    if (!window.DN_SESSION) return;
+    const tbody = document.getElementById('dev-regcodes-tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Memuat kode daftar...</td></tr>';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        devRegisterCodesCache = (res && res.codes) ? res.codes : [];
+        if (!tbody) return;
+        if (!devRegisterCodesCache.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada kode daftar.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = devRegisterCodesCache.map(function(c) {
+          const catBadge = c.category === 'DUMMY'
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold">DUMMY</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">PRODUKSI</span>';
+          const stBadge = c.status === 'AKTIF'
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600/30 text-emerald-300 text-[10px] font-bold">AKTIF</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-bold">NONAKTIF</span>';
+          const usedTxt = c.maxUses > 0 ? (c.usedCount + ' / ' + c.maxUses) : (c.usedCount + ' / Bebas');
+          const safeCode = c.code.replace(/'/g, "\\'");
+          return '<tr class="hover:bg-slate-800/50">' +
+            '<td class="px-3 py-2.5"><div class="font-extrabold text-amber-300 tracking-wider">' + c.code + '</div><div class="text-[10px] text-slate-400">' + (c.label || '-') + '</div></td>' +
+            '<td class="px-3 py-2.5">' + catBadge + '</td>' +
+            '<td class="px-3 py-2.5 font-bold">' + c.quotaLabel + '</td>' +
+            '<td class="px-3 py-2.5 font-bold">' + c.maxStaffLimit + ' user</td>' +
+            '<td class="px-3 py-2.5">' + c.expiredDays + ' hari</td>' +
+            '<td class="px-3 py-2.5">' + usedTxt + '</td>' +
+            '<td class="px-3 py-2.5">' + stBadge + '</td>' +
+            '<td class="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">' +
+              '<button type="button" onclick="editRegisterCodeDev(\'' + safeCode + '\')" class="px-2 py-1 rounded bg-blue-600/80 hover:bg-blue-600 text-white text-[10px] font-bold">Edit</button>' +
+              '<button type="button" onclick="toggleRegisterCodeDev(\'' + safeCode + '\')" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold">' + (c.status === 'AKTIF' ? 'Matikan' : 'Aktifkan') + '</button>' +
+              '<button type="button" onclick="deleteRegisterCodeDev(\'' + safeCode + '\')" class="px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 text-white text-[10px] font-bold">Hapus</button>' +
+            '</td></tr>';
+        }).join('');
+      })
+      .withFailureHandler(function(err) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-rose-400">' + (err.message || 'Gagal memuat kode daftar.') + '</td></tr>';
+      })
+      .getRegisterCodesDevGAS(window.DN_SESSION.token);
+  }
+
+  function resetRegisterCodeFormDev() {
+    document.getElementById('rc-original-code').value = '';
+    document.getElementById('rc-code').value = '';
+    document.getElementById('rc-label').value = '';
+    document.getElementById('rc-category').value = 'DUMMY';
+    document.getElementById('rc-quota-val').value = '5';
+    document.getElementById('rc-quota-unit').value = 'MB';
+    document.getElementById('rc-max-staff').value = '2';
+    document.getElementById('rc-exp-days').value = '7';
+    document.getElementById('rc-max-uses').value = '0';
+    document.getElementById('btn-save-rc').textContent = 'Simpan Kode';
+  }
+
+  function editRegisterCodeDev(code) {
+    const item = devRegisterCodesCache.find(function(x) { return x.code === code; });
+    if (!item) return;
+    document.getElementById('rc-original-code').value = item.code;
+    document.getElementById('rc-code').value = item.code;
+    document.getElementById('rc-label').value = item.label || '';
+    document.getElementById('rc-category').value = item.category;
+    if (item.quotaLimitMb < 1) {
+      document.getElementById('rc-quota-val').value = Math.round(item.quotaLimitMb * 1024);
+      document.getElementById('rc-quota-unit').value = 'KB';
     } else {
-      b1.className = 'px-4 py-2 rounded-xl text-xs font-extrabold btn-gold-luxury transition';
-      b2.className = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition flex items-center gap-2';
+      document.getElementById('rc-quota-val').value = item.quotaLimitMb;
+      document.getElementById('rc-quota-unit').value = 'MB';
+    }
+    document.getElementById('rc-max-staff').value = item.maxStaffLimit;
+    document.getElementById('rc-exp-days').value = item.expiredDays;
+    document.getElementById('rc-max-uses').value = item.maxUses;
+    document.getElementById('btn-save-rc').textContent = 'Update Kode';
+    document.getElementById('rc-code').focus();
+  }
+
+  function submitSaveRegisterCodeDev(e) {
+    e.preventDefault();
+    if (!window.DN_SESSION) return;
+    const btn = document.getElementById('btn-save-rc');
+    btn.disabled = true;
+    const payload = {
+      originalCode: document.getElementById('rc-original-code').value,
+      code: document.getElementById('rc-code').value,
+      label: document.getElementById('rc-label').value,
+      category: document.getElementById('rc-category').value,
+      quotaValue: Number(document.getElementById('rc-quota-val').value),
+      quotaUnit: document.getElementById('rc-quota-unit').value,
+      maxStaffLimit: Number(document.getElementById('rc-max-staff').value),
+      expiredDays: Number(document.getElementById('rc-exp-days').value),
+      maxUses: Number(document.getElementById('rc-max-uses').value)
+    };
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (typeof showToast === 'function') showToast(res.message, 'success');
+        resetRegisterCodeFormDev();
+        loadRegisterCodesDev();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message || 'Gagal menyimpan kode.', 'error');
+      })
+      .saveRegisterCodeDevGAS(window.DN_SESSION.token, payload);
+  }
+
+  function toggleRegisterCodeDev(code) {
+    if (!window.DN_SESSION) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (typeof showToast === 'function') showToast(res.message, 'success');
+        loadRegisterCodesDev();
+      })
+      .withFailureHandler(function(err) {
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message, 'error');
+      })
+      .toggleRegisterCodeStatusDevGAS(window.DN_SESSION.token, code);
+  }
+
+  function deleteRegisterCodeDev(code) {
+    if (!window.DN_SESSION) return;
+    const runDel = function() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (typeof showToast === 'function') showToast(res.message, 'success');
+          loadRegisterCodesDev();
+        })
+        .withFailureHandler(function(err) {
+          if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message, 'error');
+        })
+        .deleteRegisterCodeDevGAS(window.DN_SESSION.token, code);
+    };
+    if (typeof showAppConfirm === 'function') {
+      showAppConfirm('Hapus Kode Daftar', 'Yakin ingin menghapus kode daftar "' + code + '"?', runDel);
+    } else if (confirm('Hapus kode daftar "' + code + '"?')) {
+      runDel();
     }
   }
 

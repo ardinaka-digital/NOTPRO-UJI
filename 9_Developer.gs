@@ -318,6 +318,9 @@ function createDummyNotarisPackageGAS(token, payload) {
   const staffPass = ownerPass;
 
   const regRes = registerNotaris({
+    skipRegisterCode: true,
+    accountCategory: 'DUMMY',
+    registerCode: 'DEV-DUMMY',
     namaNotaris: namaKantor,
     namaNotarisPpat: namaPpat,
     alamatKantor: alamatKantor,
@@ -500,9 +503,12 @@ function cekKuotaNotarisAman(session, tambahanBytes) {
   const usedBytes = hitungUkuranFolderBytes(folder);
   const limitBytes = (Number(session.quotaLimitMb) || 1024) * 1024 * 1024;
   if (usedBytes + tambahanBytes > limitBytes) {
+    const limText = (typeof formatQuotaLabel_ === 'function')
+      ? formatQuotaLabel_(session.quotaLimitMb)
+      : (session.quotaLimitMb + ' MB');
     throw new Error(
       'Kuota penyimpanan Anda sudah penuh (' + formatUkuranMemori(usedBytes) +
-      ' / ' + session.quotaLimitMb + ' MB). Hubungi Developer untuk menambah kapasitas.'
+      ' / ' + limText + '). Hubungi Developer untuk menambah kapasitas.'
     );
   }
   return true;
@@ -1275,4 +1281,135 @@ function devRefreshNotarisStorageGAS(token, notarisId) {
     quotaLimitMb: quotaMb,
     usagePct: quotaMb > 0 ? Math.min(100, Math.round((usedMb / quotaMb) * 100)) : 0
   };
+}
+
+
+// =====================================================================
+// MANAJEMEN KODE DAFTAR / VERIFIKASI PENDAFTARAN (DUMMY & PRODUKSI)
+// =====================================================================
+function getRegisterCodesDevGAS(token) {
+  const session = getSessionFromToken(token);
+  if (!session || session.role !== 'Developer') throw new Error('Akses ditolak. Hanya untuk akun Developer.');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
+  if (!authDbId) throw new Error('Database Auth belum diinisialisasi.');
+  const authSS = SpreadsheetApp.openById(authDbId);
+  const sheet = ensureRegisterCodesSheet_(authSS);
+  const rows = sheet.getDataRange().getValues();
+  const list = [];
+  for (let i = 1; i < rows.length; i++) {
+    const code = String(rows[i][0] || '').trim().toUpperCase();
+    if (!code) continue;
+    const qMb = Number(rows[i][3]);
+    const finalQ = (!isNaN(qMb) && qMb > 0) ? qMb : 5;
+    list.push({
+      code: code,
+      label: String(rows[i][1] || ''),
+      category: String(rows[i][2] || 'DUMMY').trim().toUpperCase() === 'PRODUKSI' ? 'PRODUKSI' : 'DUMMY',
+      quotaLimitMb: finalQ,
+      quotaLabel: formatQuotaLabel_(finalQ),
+      maxStaffLimit: Math.max(1, Math.floor(Number(rows[i][4]) || 2)),
+      maxUses: Math.max(0, Math.floor(Number(rows[i][5]) || 0)),
+      usedCount: Math.max(0, Math.floor(Number(rows[i][6]) || 0)),
+      status: String(rows[i][7] || 'AKTIF').trim().toUpperCase() === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF',
+      expiredDays: Math.max(1, Math.floor(Number(rows[i][8]) || 30)),
+      createdAt: String(rows[i][9] || '')
+    });
+  }
+  return { success: true, codes: list };
+}
+
+function saveRegisterCodeDevGAS(token, payload) {
+  const session = getSessionFromToken(token);
+  if (!session || session.role !== 'Developer') throw new Error('Akses ditolak. Hanya untuk akun Developer.');
+  return runWithLock(function() {
+    const code = String(payload.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (!code || code.length < 3) throw new Error('Kode Daftar minimal 3 karakter (huruf, angka, - atau _).');
+    const label = String(payload.label || '').trim() || ('Kode ' + code);
+    const category = String(payload.category || 'DUMMY').trim().toUpperCase() === 'PRODUKSI' ? 'PRODUKSI' : 'DUMMY';
+    const rawQuotaVal = Number(payload.quotaValue);
+    const quotaUnit = String(payload.quotaUnit || 'MB').trim().toUpperCase();
+    if (isNaN(rawQuotaVal) || rawQuotaVal <= 0) throw new Error('Batas penyimpanan harus lebih dari 0.');
+    const quotaLimitMb = quotaUnit === 'KB'
+      ? Math.max(0.01, Math.round((rawQuotaVal / 1024) * 10000) / 10000)
+      : Math.round(rawQuotaVal * 10000) / 10000;
+    const maxStaffLimit = Math.max(1, Math.floor(Number(payload.maxStaffLimit) || 2));
+    const maxUses = Math.max(0, Math.floor(Number(payload.maxUses) || 0));
+    const expiredDays = Math.max(1, Math.floor(Number(payload.expiredDays) || 7));
+    const status = String(payload.status || 'AKTIF').trim().toUpperCase() === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF';
+
+    const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
+    const authSS = SpreadsheetApp.openById(authDbId);
+    const sheet = ensureRegisterCodesSheet_(authSS);
+    const rows = sheet.getDataRange().getValues();
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+
+    const originalCode = String(payload.originalCode || '').trim().toUpperCase();
+    let targetRow = -1;
+    let usedCount = 0;
+    let createdAt = nowStr;
+    for (let i = 1; i < rows.length; i++) {
+      const existing = String(rows[i][0] || '').trim().toUpperCase();
+      if (originalCode && existing === originalCode) {
+        targetRow = i + 1;
+        usedCount = Math.max(0, Math.floor(Number(rows[i][6]) || 0));
+        createdAt = String(rows[i][9] || nowStr);
+        break;
+      }
+      if (!originalCode && existing === code) {
+        targetRow = i + 1;
+        usedCount = Math.max(0, Math.floor(Number(rows[i][6]) || 0));
+        createdAt = String(rows[i][9] || nowStr);
+        break;
+      }
+    }
+
+    const rowData = [[code, label, category, quotaLimitMb, maxStaffLimit, maxUses, usedCount, status, expiredDays, createdAt]];
+    if (targetRow > 1) {
+      sheet.getRange(targetRow, 1, 1, 10).setValues(rowData);
+    } else {
+      sheet.getRange(sheet.getLastRow() + 1, 1, 1, 10).setValues(rowData);
+    }
+    return {
+      success: true,
+      message: (targetRow > 1 ? 'Kode Daftar "' + code + '" berhasil diperbarui!' : 'Kode Daftar "' + code + '" berhasil dibuat!')
+    };
+  });
+}
+
+function toggleRegisterCodeStatusDevGAS(token, rawCode) {
+  const session = getSessionFromToken(token);
+  if (!session || session.role !== 'Developer') throw new Error('Akses ditolak. Hanya untuk akun Developer.');
+  return runWithLock(function() {
+    const code = String(rawCode || '').trim().toUpperCase();
+    const authSS = SpreadsheetApp.openById(getScriptProp('Not_PRO_AUTH_DB_ID'));
+    const sheet = ensureRegisterCodesSheet_(authSS);
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0] || '').trim().toUpperCase() === code) {
+        const cur = String(rows[i][7] || 'AKTIF').trim().toUpperCase();
+        const next = cur === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
+        sheet.getRange(i + 1, 8).setValue(next);
+        return { success: true, status: next, message: 'Status kode "' + code + '" diubah menjadi ' + next + '.' };
+      }
+    }
+    throw new Error('Kode Daftar "' + code + '" tidak ditemukan.');
+  });
+}
+
+function deleteRegisterCodeDevGAS(token, rawCode) {
+  const session = getSessionFromToken(token);
+  if (!session || session.role !== 'Developer') throw new Error('Akses ditolak. Hanya untuk akun Developer.');
+  return runWithLock(function() {
+    const code = String(rawCode || '').trim().toUpperCase();
+    const authSS = SpreadsheetApp.openById(getScriptProp('Not_PRO_AUTH_DB_ID'));
+    const sheet = ensureRegisterCodesSheet_(authSS);
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0] || '').trim().toUpperCase() === code) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Kode Daftar "' + code + '" berhasil dihapus.' };
+      }
+    }
+    throw new Error('Kode Daftar "' + code + '" tidak ditemukan.');
+  });
 }

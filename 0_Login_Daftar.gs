@@ -337,7 +337,8 @@ function ensureAuthSchemaCols(sheet) {
     'db_logs_id', 'berkas_folder_id', 'pending_folder_id', 'status',
     'expired_at', 'quota_limit_mb', 'created_at',
     'nama_notaris_ppat', 'logo_file_id', 'permissions_json',
-    'alamat_kantor', 'email_notaris', 'no_wa', 'max_staff_limit'
+    'alamat_kantor', 'email_notaris', 'no_wa', 'max_staff_limit',
+    'account_category', 'register_code'
   ];
   if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
@@ -443,6 +444,88 @@ function sendNotarisNotificationEmail(toEmail, subject, badgeText, title, introT
   }
 }
 
+
+/**
+ * Format kuota MB menjadi KB (bila < 1 MB), MB, atau GB yang rapi.
+ */
+function formatQuotaLabel_(quotaMb) {
+  const mb = Number(quotaMb);
+  if (isNaN(mb) || mb <= 0) return '1024 MB';
+  if (mb < 1) return Math.round(mb * 1024) + ' KB';
+  if (mb >= 1024) return (mb / 1024).toFixed(mb % 1024 === 0 ? 0 : 2) + ' GB';
+  return (Math.round(mb * 100) / 100) + ' MB';
+}
+
+/**
+ * Memastikan sheet Register_Codes tersedia di DB_GLOBAL_AUTH.
+ * Saat pertama dibuat, otomatis mengisi 1 kode contoh kategori DUMMY.
+ */
+function ensureRegisterCodesSheet_(authSS) {
+  const headers = [
+    'code', 'label', 'category', 'quota_limit_mb', 'max_staff_limit',
+    'max_uses', 'used_count', 'status', 'expired_days', 'created_at'
+  ];
+  let sheet = authSS.getSheetByName('Register_Codes');
+  if (!sheet) {
+    sheet = authSS.insertSheet('Register_Codes');
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    sheet.getRange(2, 1, 1, headers.length).setValues([[
+      'DUMMY-NOTPRO', 'Kode Uji Coba / Dummy Awal', 'DUMMY', 5, 2, 0, 0, 'AKTIF', 7, nowStr
+    ]]);
+    return sheet;
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < headers.length) {
+    for (let c = sheet.getLastColumn() + 1; c <= headers.length; c++) {
+      sheet.getRange(1, c).setValue(headers[c - 1]);
+    }
+  }
+  return sheet;
+}
+
+/**
+ * Validasi Kode Daftar secara publik (tombol "Cek Kode" di form registrasi).
+ */
+function verifyRegisterCodePublicGAS(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) throw new Error('Masukkan Kode Daftar terlebih dahulu.');
+  const authDbId = getScriptProp('Not_PRO_AUTH_DB_ID');
+  if (!authDbId) throw new Error('Database Auth belum diinisialisasi.');
+  const authSS = SpreadsheetApp.openById(authDbId);
+  const sheet = ensureRegisterCodesSheet_(authSS);
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim().toUpperCase() === code) {
+      const status = String(rows[i][7] || 'AKTIF').trim().toUpperCase();
+      const maxUses = Math.max(0, Math.floor(Number(rows[i][5]) || 0));
+      const usedCount = Math.max(0, Math.floor(Number(rows[i][6]) || 0));
+      if (status !== 'AKTIF') throw new Error('Kode Daftar "' + code + '" sudah tidak aktif.');
+      if (maxUses > 0 && usedCount >= maxUses) throw new Error('Kuota pemakaian Kode Daftar "' + code + '" sudah habis.');
+      const category = String(rows[i][2] || 'DUMMY').trim().toUpperCase() === 'PRODUKSI' ? 'PRODUKSI' : 'DUMMY';
+      const quotaMb = Number(rows[i][3]);
+      const finalQuotaMb = (!isNaN(quotaMb) && quotaMb > 0) ? quotaMb : 5;
+      const maxStaff = Math.max(1, Math.floor(Number(rows[i][4]) || 2));
+      const expDays = Math.max(1, Math.floor(Number(rows[i][8]) || 30));
+      return {
+        valid: true,
+        code: code,
+        label: String(rows[i][1] || ''),
+        category: category,
+        quotaLimitMb: finalQuotaMb,
+        quotaLabel: formatQuotaLabel_(finalQuotaMb),
+        maxStaffLimit: maxStaff,
+        expiredDays: expDays,
+        remainingUses: maxUses > 0 ? Math.max(0, maxUses - usedCount) : -1
+      };
+    }
+  }
+  throw new Error('Kode Daftar "' + code + '" tidak ditemukan. Hubungi Developer untuk mendapatkan kode.');
+}
+
 /**
  * JALANKAN SEKALI SAJA dari editor Apps Script.
  */
@@ -462,6 +545,7 @@ function initRootNotPRO() {
   const userSheet = authSS.getSheets()[0];
   userSheet.setName('Users_Notaris');
   ensureAuthSchemaCols(userSheet);
+  ensureRegisterCodesSheet_(authSS);
 
   setScriptProp('Not_PRO_ROOT_ID', rootFolder.getId());
   setScriptProp('Not_PRO_AUTH_DB_ID', authSS.getId());
@@ -492,6 +576,7 @@ function registerNotaris(payload) {
     const noWa = String(payload.noWa || '').replace(/[^\d+]/g, '');
     const username = String(payload.username || '').trim().toLowerCase();
     const password = String(payload.password || '');
+    const registerCodeInput = String(payload.registerCode || '').trim().toUpperCase();
 
     if (!namaNotaris || !username || password.length < 6) {
       throw new Error('Nama Kantor/Notaris, username, dan kata sandi (min 6 karakter) wajib diisi.');
@@ -503,6 +588,51 @@ function registerNotaris(payload) {
     const authSS = SpreadsheetApp.openById(authDbId);
     const sheet = authSS.getSheetByName('Users_Notaris');
     ensureAuthSchemaCols(sheet);
+
+    // Validasi Kode Daftar (wajib untuk pendaftaran publik)
+    let matchedCodeRowIdx = -1;
+    let appliedQuotaMb = 1024;
+    let appliedMaxStaff = 5;
+    let appliedExpDays = 30;
+    let appliedCategory = 'PRODUKSI';
+    let appliedCodeStr = '';
+    let regCodesSheet = ensureRegisterCodesSheet_(authSS);
+
+    if (!payload.skipRegisterCode) {
+      if (!registerCodeInput) {
+        throw new Error('Kode Daftar wajib diisi untuk verifikasi pendaftaran. Hubungi Developer untuk mendapatkan kode.');
+      }
+      const rcRows = regCodesSheet.getDataRange().getValues();
+      for (let i = 1; i < rcRows.length; i++) {
+        if (String(rcRows[i][0] || '').trim().toUpperCase() === registerCodeInput) {
+          const rcStatus = String(rcRows[i][7] || 'AKTIF').trim().toUpperCase();
+          const rcMaxUses = Math.max(0, Math.floor(Number(rcRows[i][5]) || 0));
+          const rcUsedCount = Math.max(0, Math.floor(Number(rcRows[i][6]) || 0));
+          if (rcStatus !== 'AKTIF') throw new Error('Kode Daftar "' + registerCodeInput + '" sudah dinonaktifkan.');
+          if (rcMaxUses > 0 && rcUsedCount >= rcMaxUses) throw new Error('Batas pemakaian Kode Daftar "' + registerCodeInput + '" sudah habis.');
+          matchedCodeRowIdx = i + 1;
+          appliedCodeStr = registerCodeInput;
+          appliedCategory = String(rcRows[i][2] || 'DUMMY').trim().toUpperCase() === 'PRODUKSI' ? 'PRODUKSI' : 'DUMMY';
+          const rawQ = Number(rcRows[i][3]);
+          appliedQuotaMb = (!isNaN(rawQ) && rawQ > 0) ? rawQ : 5;
+          appliedMaxStaff = Math.max(1, Math.floor(Number(rcRows[i][4]) || 2));
+          appliedExpDays = Math.max(1, Math.floor(Number(rcRows[i][8]) || 30));
+          break;
+        }
+      }
+      if (matchedCodeRowIdx === -1) {
+        throw new Error('Kode Daftar "' + registerCodeInput + '" tidak valid / tidak ditemukan.');
+      }
+    } else {
+      appliedCategory = String(payload.accountCategory || 'DUMMY').trim().toUpperCase();
+      appliedCodeStr = String(payload.registerCode || 'DEV-MANUAL').trim().toUpperCase();
+      const rawQ = Number(payload.quotaLimitMb);
+      if (!isNaN(rawQ) && rawQ > 0) appliedQuotaMb = rawQ;
+      const rawS = Number(payload.maxStaffLimit);
+      if (!isNaN(rawS) && rawS >= 1) appliedMaxStaff = Math.floor(rawS);
+      const rawE = Number(payload.expiredDays);
+      if (!isNaN(rawE) && rawE >= 1) appliedExpDays = Math.floor(rawE);
+    }
 
     const rows = sheet.getDataRange().getValues();
     for (let i = 1; i < rows.length; i++) {
@@ -550,21 +680,28 @@ function registerNotaris(payload) {
     ensureStaffUsersSheet(masterSS);
 
     const expDate = new Date();
-    expDate.setDate(expDate.getDate() + 30);
+    expDate.setDate(expDate.getDate() + appliedExpDays);
     const expStr = Utilities.formatDate(expDate, Session.getScriptTimeZone(), 'yyyy-MM-dd');
     const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
 
     const newRowIdx = sheet.getLastRow() + 1;
     // Pastikan kolom no_wa berformat Teks (@) agar angka 0 di depan tidak hilang
     sheet.getRange(newRowIdx, 22).setNumberFormat('@');
-    sheet.getRange(newRowIdx, 1, 1, 22).setValues([[
+    sheet.getRange(newRowIdx, 1, 1, 25).setValues([[
       notarisId, namaNotaris, username, hashPassword(password), 'Notaris / Kepala Kantor',
       notarisId, notarisFolder.getId(), masterSS.getId(), detailSS.getId(),
       logsSS.getId(), berkasFolder.getId(), pendingFolder.getId(), 'AKTIF',
-      expStr, 1024, nowStr,
+      expStr, appliedQuotaMb, nowStr,
       namaNotarisPpat, logoFileId, JSON.stringify(getDefaultOwnerPermissions()),
-      alamatKantor, emailNotaris, String(noWa)
+      alamatKantor, emailNotaris, String(noWa), appliedMaxStaff,
+      appliedCategory, appliedCodeStr
     ]]);
+
+    // Tambah jumlah pemakaian Kode Daftar bila registrasi memakai kode
+    if (matchedCodeRowIdx > 1) {
+      const prevUsed = Math.max(0, Math.floor(Number(regCodesSheet.getRange(matchedCodeRowIdx, 7).getValue()) || 0));
+      regCodesSheet.getRange(matchedCodeRowIdx, 7).setValue(prevUsed + 1);
+    }
 
     // Kirim Email Otomatis Ucapan Terima Kasih + Username & Password
     let emailSent = false;
@@ -583,7 +720,8 @@ function registerNotaris(payload) {
           { label: 'No. WhatsApp', value: noWa || '-' },
           { label: 'Username Login', value: username },
           { label: 'Kata Sandi', value: password },
-          { label: 'Masa Aktif & Kuota', value: 'Aktif s/d ' + expStr + ' (Kuota 1 GB)' }
+          { label: 'Kategori & Kode Daftar', value: appliedCategory + (appliedCodeStr ? ' (' + appliedCodeStr + ')' : '') },
+          { label: 'Masa Aktif & Kuota', value: 'Aktif s/d ' + expStr + ' (Kuota ' + formatQuotaLabel_(appliedQuotaMb) + ', Maks. ' + appliedMaxStaff + ' Staf)' }
         ],
         'Demi keamanan kantor Anda, segera ubah kata sandi secara berkala atau atur akun staf Anda melalui menu <strong>Pengaturan &amp; Staf</strong> setelah login.'
       );
@@ -702,6 +840,9 @@ function loginUser(payload) {
         sisaHari: sisaHari,
         isExpired: isExpired,
         quotaLimitMb: Number(r[14]) || 1024,
+        maxStaffLimit: (function() { const ml = Number(r[22]); return (!isNaN(ml) && ml >= 1) ? Math.floor(ml) : 5; })(),
+        accountCategory: String(r[23] || 'PRODUKSI').trim().toUpperCase(),
+        registerCode: String(r[24] || '').trim().toUpperCase(),
         logoFileId: logoFileId,
         permissions: permissions
       };
@@ -1181,4 +1322,3 @@ function forgotPasswordResetGAS(payload) {
     throw new Error('Username tidak ditemukan.');
   });
 }
-
