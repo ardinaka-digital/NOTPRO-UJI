@@ -490,6 +490,23 @@ function ensureRegisterCodesSheet_(authSS) {
 /**
  * Validasi Kode Daftar secara publik (tombol "Cek Kode" di form registrasi).
  */
+
+/**
+ * Mengambil kontak Developer publik (WA, Email, Telegram) untuk tombol minta Kode Daftar.
+ */
+function getDevContactPublicGAS() {
+  const raw = getScriptProp('Not_PRO_DEV_CONTACT');
+  let parsed = {};
+  if (raw) {
+    try { parsed = JSON.parse(raw); } catch (e) {}
+  }
+  return {
+    wa: String(parsed.wa || '').replace(/[^\d]/g, ''),
+    email: String(parsed.email || getScriptProp('Not_PRO_DEV_EMAIL') || 'ardinaka.digital@gmail.com').trim(),
+    telegram: String(parsed.telegram || '').trim().replace(/^@/, '')
+  };
+}
+
 function verifyRegisterCodePublicGAS(rawCode) {
   const code = String(rawCode || '').trim().toUpperCase();
   if (!code) throw new Error('Masukkan Kode Daftar terlebih dahulu.');

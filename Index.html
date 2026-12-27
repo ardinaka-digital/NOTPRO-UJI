@@ -387,7 +387,40 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--dn-scroll); border-radius: 9999px; }
-  </style>
+  
+  /* Animasi Tombol Login & Daftar (Air Kiri ke Kanan + Karakter Bergerak) */
+  @keyframes npWaterWave {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  @keyframes npWalkBob {
+    0%, 100% { transform: translateY(0px) rotate(-4deg); }
+    50% { transform: translateY(-3px) rotate(4deg); }
+  }
+  @keyframes npPushLean {
+    0%, 100% { transform: translateX(0px) rotate(8deg); }
+    50% { transform: translateX(2px) rotate(14deg); }
+  }
+  @keyframes npFolderTap {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    40% { transform: translateY(-4px) scale(1.08); }
+    70% { transform: translateY(1px) scale(0.95); }
+  }
+  @keyframes npMailFly {
+    0% { transform: translate(-2px, 1px) rotate(-8deg); opacity: 0.9; }
+    50% { transform: translate(3px, -3px) rotate(4deg); opacity: 1; }
+    100% { transform: translate(-2px, 1px) rotate(-8deg); opacity: 0.9; }
+  }
+  .np-water-fill {
+    background: linear-gradient(90deg, #0284c7, #06b6d4, #10b981, #06b6d4, #0284c7);
+    background-size: 200% 100%;
+    animation: npWaterWave 2.2s linear infinite;
+  }
+  .np-anim-walk { animation: npWalkBob 0.55s ease-in-out infinite; }
+  .np-anim-push { animation: npPushLean 0.65s ease-in-out infinite; }
+  .np-anim-folder { animation: npFolderTap 0.6s ease-in-out infinite; }
+  .np-anim-mail { animation: npMailFly 0.85s ease-in-out infinite; }
+</style>
 </head>
 <body class="luxury-surface-bg text-slate-800 dark:text-slate-100 antialiased selection:bg-gold-500/30">
 
@@ -983,6 +1016,11 @@
     </div>
   </div>
 
+  <!-- WATERMARK AKUN DUMMY (TIPIS & OTOMATIS HILANG JIKA UPGRADE KE PRODUKSI) -->
+  <div id="dummy-watermark-overlay" class="hidden fixed inset-0 z-[44] pointer-events-none select-none overflow-hidden"
+    style="background-image: url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='190'><text x='18' y='105' fill='rgba(217,119,6,0.095)' font-family='Plus Jakarta Sans,Arial,sans-serif' font-size='15' font-weight='800' letter-spacing='2' transform='rotate(-22 180 95)'>DUMMY • UJI COBA • NOT PRO</text></svg>&quot;); background-repeat: repeat;">
+  </div>
+
   <!-- BANNER AKSI MASA PEMELIHARAAN JATUH TEMPO (1-3 HARI TELAT) -->
   <div id="expired-action-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[48] max-w-2xl w-[calc(100%-1.5rem)] bg-rose-600 text-white rounded-2xl shadow-2xl border border-rose-400/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div class="flex items-start gap-2.5 text-xs">
@@ -1471,6 +1509,9 @@
       if (roleEl) roleEl.textContent = userLabel + ' (' + roleLabel + ')';
       updateSidebarAccountMeta(window.DN_STORAGE_INFO);
       document.getElementById('btn-owner-period-pdf')?.classList.toggle('hidden', !s.isOwner);
+      const isDummyAcc = String(s.accountCategory || '').toUpperCase() === 'DUMMY';
+      document.getElementById('dummy-account-badge')?.classList.toggle('hidden', !isDummyAcc);
+      document.getElementById('dummy-watermark-overlay')?.classList.toggle('hidden', !isDummyAcc);
 
       ['sidebar-office-title', 'mobile-office-title', 'main-office-title'].forEach(function(elId) {
         const el = document.getElementById(elId);

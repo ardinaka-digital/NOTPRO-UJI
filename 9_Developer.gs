@@ -100,6 +100,7 @@ function getDeveloperDashboard(token, forceRefresh) {
       quotaLabel: quotaLimitMb >= 1024 ? (quotaLimitMb / 1024).toFixed(2) + ' GB' : quotaLimitMb + ' MB',
       usagePct: quotaLimitMb > 0 ? Math.min(100, Math.round((usedMb / quotaLimitMb) * 100)) : 0,
       maxStaffLimit: (function() { const ml = Number(r[22]); return (!isNaN(ml) && ml >= 1) ? Math.floor(ml) : 5; })(),
+      accountCategory: String(r[23] || 'PRODUKSI').trim().toUpperCase(),
       incompleteFields: (function() {
         const miss = [];
         if (!String(r[20] || '').trim()) miss.push('Email');
@@ -242,9 +243,10 @@ function updateNotarisControl(token, payload) {
 
     const targetId = String(payload.notarisId || '');
     const newExpiredAt = String(payload.expiredAt || '').slice(0, 10);
-    const newQuotaMb = Math.max(50, Number(payload.quotaLimitMb) || 1024);
+    const newQuotaMb = Math.max(0.01, Number(payload.quotaLimitMb) || 1024);
     const newStatus = payload.status === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF';
     const newMaxStaff = Math.max(1, Math.floor(Number(payload.maxStaffLimit) || 5));
+    const newAccountCat = payload.accountCategory ? (String(payload.accountCategory).toUpperCase() === 'DUMMY' ? 'DUMMY' : 'PRODUKSI') : '';
 
     let updatedCount = 0;
     let ownerInfo = null;
@@ -254,6 +256,10 @@ function updateNotarisControl(token, payload) {
         sheet.getRange(i + 1, 14).setValue(newExpiredAt);
         sheet.getRange(i + 1, 15).setValue(newQuotaMb);
         sheet.getRange(i + 1, 23).setValue(newMaxStaff);
+        if (newAccountCat) {
+          if (sheet.getLastColumn() < 24) sheet.getRange(1, 24).setValue('account_category');
+          sheet.getRange(i + 1, 24).setValue(newAccountCat);
+        }
         updatedCount++;
         if (String(rows[i][0]) === String(rows[i][5])) {
           ownerInfo = {
@@ -1251,7 +1257,7 @@ function getEmailAttachmentPreviewDevGAS(token, fileId) {
  */
 function devRefreshNotarisStorageGAS(token, notarisId) {
   const session = getSessionFromToken(token);
-  if (!session || !session.isDeveloper) throw new Error('Akses khusus Developer.');
+  if (!session || session.role !== 'Developer') throw new Error('Akses ditolak. Hanya untuk akun Developer.');
   const master = SpreadsheetApp.openById(MASTER_SHEET_ID);
   const sNot = master.getSheetByName('Notaris_Accounts');
   if (!sNot || sNot.getLastRow() <= 1) throw new Error('Data akun Notaris tidak ditemukan.');
@@ -1412,4 +1418,27 @@ function deleteRegisterCodeDevGAS(token, rawCode) {
     }
     throw new Error('Kode Daftar "' + code + '" tidak ditemukan.');
   });
+}
+
+// =====================================================================
+// KONTAK DEVELOPER (WHATSAPP, EMAIL, TELEGRAM) UNTUK MINTA KODE DAFTAR
+// =====================================================================
+function getDevContactDevGAS(token) {
+  const session = getSessionFromToken(token);
+  if (!session || session.role !== 'Developer') throw new Error('Akses ditolak. Hanya untuk akun Developer.');
+  return { success: true, contact: getDevContactPublicGAS() };
+}
+
+function saveDevContactDevGAS(token, payload) {
+  const session = getSessionFromToken(token);
+  if (!session || session.role !== 'Developer') throw new Error('Akses ditolak. Hanya untuk akun Developer.');
+  const rawWa = String(payload.wa || '').replace(/[^\d]/g, '');
+  let waClean = rawWa;
+  if (waClean.startsWith('0')) waClean = '62' + waClean.slice(1);
+  const emailClean = String(payload.email || '').trim().toLowerCase();
+  const teleClean = String(payload.telegram || '').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@/, '');
+  const obj = { wa: waClean, email: emailClean, telegram: teleClean };
+  setScriptProp('Not_PRO_DEV_CONTACT', JSON.stringify(obj));
+  if (emailClean) setScriptProp('Not_PRO_DEV_EMAIL', emailClean);
+  return { success: true, contact: obj, message: 'Kontak Developer (WA, Email, Telegram) berhasil disimpan!' };
 }

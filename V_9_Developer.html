@@ -338,6 +338,33 @@
 
     <!-- TAB 3: KODE DAFTAR / VERIFIKASI PENDAFTARAN -->
     <div id="dev-tab-codes" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Kontak Developer (Muncul saat Kode Daftar Kosong / Tidak Valid)</h3>
+          <p class="text-[11px] text-slate-400">Calon pendaftar yang belum punya Kode Daftar akan melihat tombol klik langsung ke WhatsApp, Email, &amp; Telegram Anda.</p>
+        </div>
+        <form onsubmit="submitSaveDevContact(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">No. WhatsApp (08... / 62...)</label>
+            <input type="text" id="dev-contact-wa" placeholder="081234567890"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Email Developer</label>
+            <input type="email" id="dev-contact-email" placeholder="ardinaka.digital@gmail.com"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Username Telegram</label>
+            <input type="text" id="dev-contact-tele" placeholder="@ardinakadigital"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white outline-none focus:border-sky-500" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" id="btn-save-dev-contact" class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold transition">Simpan Kontak</button>
+          </div>
+        </form>
+      </div>
+
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -419,6 +446,52 @@
         </div>
       </div>
     </div><!-- end dev-tab-codes -->
+
+    <!-- MODAL SHARE KODE DAFTAR KE WHATSAPP -->
+    <div id="dev-share-wa-modal" class="hidden fixed inset-0 z-[105] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl text-xs">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-white">Bagikan Akses Uji Coba ke WhatsApp</h4>
+            <p class="text-[11px] text-slate-400">Kode: <span id="swa-code-label" class="text-amber-300 font-extrabold">-</span> • <span id="swa-meta-label">-</span></p>
+          </div>
+          <button type="button" onclick="document.getElementById('dev-share-wa-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">Tutup</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Panggilan</label>
+            <select id="swa-salutation" onchange="rebuildShareWaText()" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white font-bold outline-none focus:border-emerald-500">
+              <option value="Pak">Pak</option>
+              <option value="Bu">Bu</option>
+              <option value="Mas">Mas</option>
+              <option value="Mbak">Mbak</option>
+              <option value="Kak">Kak</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama (Opsional)</label>
+            <input type="text" id="swa-name" oninput="rebuildShareWaText()" placeholder="Budi / Sari"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">No. WA Tujuan (Opsional)</label>
+            <input type="text" id="swa-phone" placeholder="081234567890"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Teks Pesan WhatsApp (bisa diedit)</label>
+          <textarea id="swa-message" rows="11" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 leading-relaxed outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-1">
+          <button type="button" onclick="copyShareWaText()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Salin Teks</button>
+          <button type="button" onclick="sendShareWaNow()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-lg">Bagikan ke WhatsApp</button>
+        </div>
+      </div>
+    </div>
 
   </div>
 </div>
@@ -715,6 +788,11 @@
       </div>
       <div>
         <label class="block font-bold text-slate-300 mb-1">Status Akses</label>
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mt-2 mb-1">Kategori Akun (Watermark Dummy)</label>
+        <select id="dev-edit-category" class="w-full px-3 py-2 mb-2 bg-slate-800 border border-slate-700 rounded-xl text-amber-300 font-bold outline-none">
+          <option value="PRODUKSI">PRODUKSI (Tanpa Watermark Dummy)</option>
+          <option value="DUMMY">DUMMY (Tampil Watermark Uji Coba)</option>
+        </select>
         <select id="dev-edit-status" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
           <option value="AKTIF">AKTIF</option>
           <option value="NONAKTIF">NONAKTIF (Blokir Login)</option>
@@ -765,7 +843,104 @@
     if (b1) b1.className = (!isCtrl && !isCodes) ? activeCls : idleCls;
     if (b2) b2.className = isCtrl ? activeCls : idleCls;
     if (b3) b3.className = isCodes ? activeCls : idleCls;
-    if (isCodes) loadRegisterCodesDev();
+    if (isCodes) { loadRegisterCodesDev(); loadDevContactDev(); }
+  }
+
+
+  function loadDevContactDev() {
+    if (!window.DN_SESSION) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.contact) return;
+        const c = res.contact;
+        if (document.getElementById('dev-contact-wa')) document.getElementById('dev-contact-wa').value = c.wa || '';
+        if (document.getElementById('dev-contact-email')) document.getElementById('dev-contact-email').value = c.email || '';
+        if (document.getElementById('dev-contact-tele')) document.getElementById('dev-contact-tele').value = c.telegram ? ('@' + c.telegram) : '';
+      })
+      .getDevContactDevGAS(window.DN_SESSION.token);
+  }
+
+  function submitSaveDevContact(e) {
+    e.preventDefault();
+    if (!window.DN_SESSION) return;
+    const btn = document.getElementById('btn-save-dev-contact');
+    btn.disabled = true;
+    const payload = {
+      wa: document.getElementById('dev-contact-wa')?.value || '',
+      email: document.getElementById('dev-contact-email')?.value || '',
+      telegram: document.getElementById('dev-contact-tele')?.value || ''
+    };
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (typeof showToast === 'function') showToast(res.message, 'success');
+        loadDevContactDev();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message, 'error');
+      })
+      .saveDevContactDevGAS(window.DN_SESSION.token, payload);
+  }
+
+  let currentShareCodeObj = null;
+  function openShareWaCodeModal(code) {
+    const item = devRegisterCodesCache.find(function(x) { return x.code === code; });
+    if (!item) return;
+    currentShareCodeObj = item;
+    document.getElementById('swa-code-label').textContent = item.code;
+    document.getElementById('swa-meta-label').textContent = item.category + ' • ' + item.quotaLabel + ' • Maks. ' + item.maxStaffLimit + ' staf';
+    rebuildShareWaText();
+    document.getElementById('dev-share-wa-modal').classList.remove('hidden');
+  }
+
+  function rebuildShareWaText() {
+    if (!currentShareCodeObj) return;
+    const item = currentShareCodeObj;
+    const pgl = document.getElementById('swa-salutation')?.value || 'Pak';
+    const nama = (document.getElementById('swa-name')?.value || '').trim();
+    const sapaan = pgl + (nama ? (' ' + nama) : '');
+    const appUrl = 'https://notpro.ardinakadigital.my.id/';
+    const jenis = item.category === 'DUMMY' ? 'uji coba (Dummy)' : 'resmi';
+    const lines = [
+      'Halo ' + sapaan + ', izin berbagi akses ' + jenis + ' aplikasi *Not PRO (Notaris Pro)* ya 😊',
+      '',
+      '🔗 *Link Aplikasi:* ' + appUrl,
+      '🎟️ *Kode Daftar:* *' + item.code + '*',
+      '📦 *Kuota:* ' + item.quotaLabel + ' | Maks. ' + item.maxStaffLimit + ' user staf | Aktif ' + item.expiredDays + ' hari',
+      '',
+      '*Langkah-langkah pendaftaran:*',
+      '1. Buka link di atas, lalu pilih tab *Daftar Baru*.',
+      '2. Masukkan Kode Daftar: *' + item.code + '* (bisa klik *Cek Kode* dulu).',
+      '3. Lengkapi Nama Kantor, No. WA, Nama Notaris & PPAT, Alamat, dan *Email aktif*.',
+      '4. Buat *Username* & *Kata Sandi* (min. 6 karakter), lalu klik *Daftar*.',
+      '5. Setelah selesai, detail akun otomatis masuk ke *Email* — langsung login dan dicoba ya ' + pgl + '!',
+      '',
+      'Kalau ada kendala atau butuh bantuan saat mencoba, kabari saja ya ' + pgl + '. Terima kasih 🙏'
+    ];
+    document.getElementById('swa-message').value = lines.join('\n');
+  }
+
+  function copyShareWaText() {
+    const txt = document.getElementById('swa-message')?.value || '';
+    if (!txt) return;
+    navigator.clipboard.writeText(txt).then(function() {
+      if (typeof showToast === 'function') showToast('Teks undangan berhasil disalin!', 'success');
+    }).catch(function() {
+      const el = document.getElementById('swa-message');
+      el.select();
+      document.execCommand('copy');
+      if (typeof showToast === 'function') showToast('Teks undangan disalin!', 'success');
+    });
+  }
+
+  function sendShareWaNow() {
+    const txt = document.getElementById('swa-message')?.value || '';
+    let phone = String(document.getElementById('swa-phone')?.value || '').replace(/[^\d]/g, '');
+    if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+    const enc = encodeURIComponent(txt);
+    const url = phone ? ('https://wa.me/' + phone + '?text=' + enc) : ('https://api.whatsapp.com/send?text=' + enc);
+    window.open(url, '_blank', 'noopener');
   }
 
   let devRegisterCodesCache = [];
@@ -800,6 +975,7 @@
             '<td class="px-3 py-2.5">' + usedTxt + '</td>' +
             '<td class="px-3 py-2.5">' + stBadge + '</td>' +
             '<td class="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">' +
+              '<button type="button" onclick="openShareWaCodeModal(\'' + safeCode + '\')" class="px-2 py-1 rounded bg-emerald-600/90 hover:bg-emerald-500 text-white text-[10px] font-bold">Share WA</button>' +
               '<button type="button" onclick="editRegisterCodeDev(\'' + safeCode + '\')" class="px-2 py-1 rounded bg-blue-600/80 hover:bg-blue-600 text-white text-[10px] font-bold">Edit</button>' +
               '<button type="button" onclick="toggleRegisterCodeDev(\'' + safeCode + '\')" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold">' + (c.status === 'AKTIF' ? 'Matikan' : 'Aktifkan') + '</button>' +
               '<button type="button" onclick="deleteRegisterCodeDev(\'' + safeCode + '\')" class="px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 text-white text-[10px] font-bold">Hapus</button>' +
@@ -1214,7 +1390,8 @@
       expiredAt: document.getElementById('dev-edit-expired').value,
       quotaLimitMb: document.getElementById('dev-edit-quota').value,
       status: document.getElementById('dev-edit-status').value,
-      maxStaffLimit: Number(document.getElementById('dev-edit-max-staff')?.value || 5)
+      maxStaffLimit: Number(document.getElementById('dev-edit-max-staff')?.value || 5),
+      accountCategory: document.getElementById('dev-edit-category')?.value || 'PRODUKSI'
     };
 
     google.script.run

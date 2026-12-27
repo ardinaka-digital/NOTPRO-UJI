@@ -90,8 +90,17 @@
       </div>
       <button type="submit" id="btn-login-submit"
         class="relative overflow-hidden w-full py-3.5 btn-gold-luxury font-extrabold rounded-xl shadow-lg text-sm transition select-none">
-        <div id="login-tank-fill" class="hidden absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-600 via-cyan-500 to-emerald-400 transition-all duration-200 ease-out" style="height: 0%;">
-          <div class="w-full h-1.5 bg-white/35 animate-pulse"></div>
+        <div id="login-tank-fill" class="hidden absolute top-0 bottom-0 left-0 np-water-fill transition-all duration-200 ease-out" style="width: 0%;">
+          <div class="absolute top-0 bottom-0 right-0 w-1.5 bg-white/55"></div>
+          <div id="login-pusher-icon" class="np-anim-push absolute right-[-11px] top-1/2 -translate-y-1/2 text-white drop-shadow-md pointer-events-none">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="5.5" r="2.2" fill="currentColor"/>
+              <path d="M9 8.5L11.5 13L16 11"/>
+              <path d="M11.5 13L9.5 18.5"/>
+              <path d="M11.5 13L15.5 17.5"/>
+              <path d="M14.5 9.5L18.5 9.5"/>
+            </svg>
+          </div>
         </div>
         <span id="login-tank-text" class="relative z-10 drop-shadow-xs">Masuk ke Ruang Kerja</span>
       </button>
@@ -119,6 +128,7 @@
           </button>
         </div>
         <div id="reg-code-info" class="hidden text-[11px] font-semibold rounded-lg px-2.5 py-1.5"></div>
+        <div id="reg-dev-contact-box" class="hidden pt-1 flex flex-wrap items-center gap-1.5"></div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
@@ -177,8 +187,12 @@
         </div>
       </div>
       <button type="submit" id="btn-reg-submit"
-        class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg text-sm transition">
-        Daftar, Buat Workspace &amp; Kirim Email
+        class="relative overflow-hidden w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg text-sm transition select-none">
+        <div id="reg-tank-fill" class="hidden absolute top-0 bottom-0 left-0 np-water-fill transition-all duration-200 ease-out" style="width: 0%;">
+          <div class="absolute top-0 bottom-0 right-0 w-1.5 bg-white/55"></div>
+          <div id="reg-runner-icon" class="absolute right-[-12px] top-1/2 -translate-y-1/2 text-white drop-shadow-md pointer-events-none"></div>
+        </div>
+        <span id="reg-tank-text" class="relative z-10 drop-shadow-xs">Daftar, Buat Workspace &amp; Kirim Email</span>
       </button>
     </form>
     </div>
@@ -320,7 +334,7 @@
     const safePct = Math.max(0, Math.min(100, Math.round(pct)));
     if (fill) {
       fill.classList.remove('hidden');
-      fill.style.height = safePct + '%';
+      fill.style.width = safePct + '%';
     }
     if (txt) {
       txt.textContent = safePct + '% • ' + (labelText || 'Memuat...');
@@ -332,7 +346,7 @@
     const fill = document.getElementById('login-tank-fill');
     const txt = document.getElementById('login-tank-text');
     if (fill) {
-      fill.style.height = '0%';
+      fill.style.width = '0%';
       fill.classList.add('hidden');
     }
     if (txt) txt.textContent = 'Masuk ke Ruang Kerja';
@@ -433,6 +447,78 @@
   }
 
 
+
+  let publicDevContact = { wa: '', email: 'ardinaka.digital@gmail.com', telegram: '' };
+  (function loadPublicDevContact() {
+    if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res) publicDevContact = res;
+      })
+      .getDevContactPublicGAS();
+  })();
+
+  function renderDevContactButtonsUI(reasonText) {
+    const box = document.getElementById('reg-dev-contact-box');
+    if (!box) return;
+    const msgText = 'Halo Developer Not PRO, saya ingin meminta Kode Daftar untuk pendaftaran aplikasi. Terima kasih.';
+    const encMsg = encodeURIComponent(msgText);
+    const btns = [];
+    if (publicDevContact.wa) {
+      btns.push('<a href="https://wa.me/' + publicDevContact.wa + '?text=' + encMsg + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition">WhatsApp Dev</a>');
+    }
+    if (publicDevContact.email) {
+      btns.push('<a href="mailto:' + publicDevContact.email + '?subject=' + encodeURIComponent('Permintaan Kode Daftar Not PRO') + '&body=' + encMsg + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold shadow-xs transition">Email Dev</a>');
+    }
+    if (publicDevContact.telegram) {
+      btns.push('<a href="https://t.me/' + publicDevContact.telegram + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-extrabold shadow-xs transition">Telegram Dev</a>');
+    }
+    if (btns.length) {
+      box.innerHTML = '<span class="text-[10px] font-bold text-amber-900 dark:text-amber-200 mr-1">' + (reasonText || 'Minta Kode:') + '</span>' + btns.join('');
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  let regPctTimer = null;
+  function getRegStageSvg(stage) {
+    if (stage === 'folder') {
+      return '<svg class="w-5 h-5 np-anim-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity="0.25"/><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg>';
+    }
+    if (stage === 'mail') {
+      return '<svg class="w-5 h-5 np-anim-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor" fill-opacity="0.22"/><path d="M3 7l9 6 9-6"/></svg>';
+    }
+    if (stage === 'done') {
+      return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+    }
+    // walking person
+    return '<svg class="w-5 h-5 np-anim-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2" fill="currentColor"/><path d="M12 7v5l-3 3m3-3l3 4m-3-8l-3 2m3-2l3 2"/></svg>';
+  }
+
+  function setRegisterProgressUI(pct, labelText, stage) {
+    const fill = document.getElementById('reg-tank-fill');
+    const txt = document.getElementById('reg-tank-text');
+    const icon = document.getElementById('reg-runner-icon');
+    const safePct = Math.max(0, Math.min(100, Math.round(pct)));
+    if (fill) {
+      fill.classList.remove('hidden');
+      fill.style.width = safePct + '%';
+    }
+    if (icon) icon.innerHTML = getRegStageSvg(stage || 'walk');
+    if (txt) txt.textContent = safePct + '% • ' + (labelText || 'Memproses...');
+  }
+
+  function resetRegisterProgressUI() {
+    if (regPctTimer) { clearInterval(regPctTimer); regPctTimer = null; }
+    const fill = document.getElementById('reg-tank-fill');
+    const txt = document.getElementById('reg-tank-text');
+    const icon = document.getElementById('reg-runner-icon');
+    if (fill) { fill.style.width = '0%'; fill.classList.add('hidden'); }
+    if (icon) icon.innerHTML = '';
+    if (txt) txt.textContent = 'Daftar, Buat Workspace & Kirim Email';
+  }
+
   function checkRegisterCodeUI() {
     const inp = document.getElementById('reg-code');
     const info = document.getElementById('reg-code-info');
@@ -442,6 +528,7 @@
       info.className = 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-rose-100 text-rose-800';
       info.textContent = 'Masukkan Kode Daftar terlebih dahulu.';
       info.classList.remove('hidden');
+      renderDevContactButtonsUI('Belum punya kode? Hubungi:');
       return;
     }
     btn.disabled = true;
@@ -454,6 +541,7 @@
           ? 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-amber-100 text-amber-900 border border-amber-300'
           : 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300';
         const sisaText = res.remainingUses >= 0 ? (' | Sisa pakai: ' + res.remainingUses) : ' | Kuota pakai: Bebas';
+        document.getElementById('reg-dev-contact-box')?.classList.add('hidden');
         info.textContent = '✓ Valid [' + res.category + '] • ' + (res.label || res.code) + ' • Kuota: ' + res.quotaLabel + ' • Maks. ' + res.maxStaffLimit + ' staf • ' + res.expiredDays + ' hari' + sisaText;
         info.classList.remove('hidden');
       })
@@ -463,18 +551,47 @@
         info.className = 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-rose-100 text-rose-800 border border-rose-300';
         info.textContent = '✕ ' + (err.message || 'Kode Daftar tidak valid.');
         info.classList.remove('hidden');
+        renderDevContactButtonsUI('Minta kode baru:');
       })
       .verifyRegisterCodePublicGAS(code);
   }
 
   function submitRegisterGAS(e) {
     e.preventDefault();
+    const regCodeVal = (document.getElementById('reg-code')?.value || '').trim().toUpperCase();
+    if (!regCodeVal) {
+      const info = document.getElementById('reg-code-info');
+      if (info) {
+        info.className = 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-rose-100 text-rose-800 border border-rose-300';
+        info.textContent = 'Kode Daftar wajib diisi. Hubungi Developer untuk mendapatkan kode.';
+        info.classList.remove('hidden');
+      }
+      renderDevContactButtonsUI('Minta kode via:');
+      document.getElementById('reg-code')?.focus();
+      return;
+    }
+
     const btn = document.getElementById('btn-reg-submit');
     btn.disabled = true;
-    btn.textContent = 'Menyiapkan Drive, DB & Mengirim Email...';
+
+    let pct = 6;
+    setRegisterProgressUI(pct, 'Memverifikasi kode daftar...', 'walk');
+    if (regPctTimer) clearInterval(regPctTimer);
+    regPctTimer = setInterval(function() {
+      if (pct < 32) {
+        pct += 4;
+        setRegisterProgressUI(pct, 'Memverifikasi data kantor...', 'walk');
+      } else if (pct < 68) {
+        pct += 3;
+        setRegisterProgressUI(pct, 'Menyiapkan folder & 3 database...', 'folder');
+      } else if (pct < 92) {
+        pct += 2;
+        setRegisterProgressUI(pct, 'Mengirim detail akun ke email...', 'mail');
+      }
+    }, 220);
 
     const payload = {
-      registerCode: (document.getElementById('reg-code')?.value || '').trim().toUpperCase(),
+      registerCode: regCodeVal,
       namaNotaris: document.getElementById('reg-nama').value,
       namaNotarisPpat: document.getElementById('reg-nama-ppat').value,
       alamatKantor: document.getElementById('reg-alamat').value,
@@ -487,19 +604,27 @@
 
     google.script.run
       .withSuccessHandler(function(res) {
-        btn.disabled = false;
-        btn.textContent = 'Daftar, Buat Workspace & Kirim Email';
-        if (typeof showAppAlert === 'function') showAppAlert('Pendaftaran Berhasil', res.message, 'success');
-        if (typeof showToast === 'function') showToast(res.message, 'success');
-        document.getElementById('register-form').reset();
-        regLogoPayload = null;
-        document.getElementById('reg-logo-preview').classList.add('hidden');
-        const rcInfo = document.getElementById('reg-code-info'); if (rcInfo) rcInfo.classList.add('hidden');
-        switchAuthTab('login');
+        if (regPctTimer) { clearInterval(regPctTimer); regPctTimer = null; }
+        setRegisterProgressUI(100, 'Berhasil! Email terkirim ✓', 'done');
+        setTimeout(function() {
+          btn.disabled = false;
+          resetRegisterProgressUI();
+          if (typeof showAppAlert === 'function') showAppAlert('Pendaftaran Berhasil', res.message, 'success');
+          if (typeof showToast === 'function') showToast(res.message, 'success');
+          document.getElementById('register-form').reset();
+          regLogoPayload = null;
+          document.getElementById('reg-logo-preview').classList.add('hidden');
+          document.getElementById('reg-code-info')?.classList.add('hidden');
+          document.getElementById('reg-dev-contact-box')?.classList.add('hidden');
+          switchAuthTab('login');
+        }, 650);
       })
       .withFailureHandler(function(err) {
         btn.disabled = false;
-        btn.textContent = 'Daftar, Buat Workspace & Kirim Email';
+        resetRegisterProgressUI();
+        if (err && String(err.message || '').toLowerCase().indexOf('kode daftar') > -1) {
+          renderDevContactButtonsUI('Minta kode valid:');
+        }
         if (typeof showAppAlert === 'function') showAppAlert('Pendaftaran Gagal', err.message || 'Pendaftaran gagal.', 'error');
         else if (typeof showToast === 'function') showToast(err.message || 'Pendaftaran gagal.', 'error');
       })
