@@ -1,0 +1,1486 @@
+<!-- =====================================================================
+     FILE: V_2_Pantau_Progres.html (VERSI FINAL UPGRADE LENGKAP)
+     ===================================================================== -->
+<!-- =====================================================================
+     FILE 2 (TAHAP 3 - UPGRADE C) : V_2_Pantau_Progres.html
+     FUNGSI                       : Menu 2 - Pantau Progres Kerja, Modal
+                                    Detail/Edit, RBAC Tombol Edit & Hapus
+                                    Permanen, & PDF Berlogo Kantor
+     ===================================================================== -->
+<section id="section-menu2" class="hidden space-y-6 fade-in">
+
+  <!-- HEADER & FILTER BAR -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="clipboard-check" class="w-5 h-5 text-blue-700 dark:text-blue-400"></i>
+          <span>Pantau Progres Kerja &amp; Biaya</span>
+        </h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Filter berdasarkan Bank/Kustomer, pantau kendala pekerjaan, perbarui status bayar, dan cetak laporan PDF.</p>
+      </div>
+      <div id="m2-pdf-buttons" class="flex flex-wrap gap-2">
+        <button type="button" onclick="openMenu2PdfModal('progres')"
+          class="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>PDF Laporan Progres</span>
+        </button>
+        <button type="button" onclick="openMenu2PdfModal('rekap')"
+          class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>PDF Rekap Pekerjaan</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Cari Konsumen / Order / SHGB</label>
+        <input type="text" id="m2-filter-search" oninput="renderMenu2()" placeholder="Ketik nama, ORD-, SHGB..."
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Jenis Kustomer</label>
+        <select id="m2-filter-tipe" onchange="renderMenu2()"
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none">
+          <option value="ALL">Semua Kustomer</option>
+          <option value="Bank">Bank</option>
+          <option value="Developer">Developer</option>
+          <option value="PT">PT / Perusahaan</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Filter Nama Bank / Mitra</label>
+        <select id="m2-filter-mitra" onchange="renderMenu2()"
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none">
+          <option value="ALL">Semua Bank / Mitra</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Filter Status Progres</label>
+        <select id="m2-filter-status" onchange="renderMenu2()"
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none">
+          <option value="ALL">Semua Status</option>
+          <option value="berjalan">Masih Berjalan</option>
+          <option value="kendala">Ada Kendala</option>
+          <option value="selesai">Selesai Semua</option>
+          <option value="belum_lunas">Belum Lunas</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL PANTAU PROGRES -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+    <div class="overflow-x-auto overflow-y-auto max-h-[480px]">
+      <table class="w-full text-left text-xs">
+        <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 shadow-2xs">
+          <tr>
+            <th class="py-3.5 px-4 font-bold">Order &amp; Tgl Akad</th>
+            <th class="py-3.5 px-4 font-bold">Konsumen &amp; Mitra</th>
+            <th class="py-3.5 px-4 font-bold">Akta &amp; No. SHGB</th>
+            <th class="py-3.5 px-4 font-bold">Progres Pekerjaan</th>
+            <th class="py-3.5 px-4 font-bold">Biaya &amp; Bayar</th>
+            <th class="py-3.5 px-4 font-bold text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="m2-orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL DETAIL & EDIT ORDER (MENU 2) -->
+<div id="order-detail-modal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0 border-b border-slate-800">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span id="m2-modal-order-id" class="px-2 py-0.5 rounded-md bg-blue-600 text-[11px] font-extrabold">ORD-</span>
+          <h4 id="m2-modal-konsumen" class="text-sm sm:text-base font-extrabold truncate">Detail Order</h4>
+        </div>
+        <p id="m2-modal-subtitle" class="text-[11px] text-slate-300 truncate mt-0.5">-</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="m2-btn-delete-order" onclick="openDeleteOrderModalM2()"
+          class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Hapus Permanen</span>
+        </button>
+        <button type="button" onclick="attemptCloseOrderDetailModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="px-5 pt-3 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap gap-2 shrink-0">
+      <button type="button" onclick="switchM2DetailTab('info')" id="m2-tab-btn-info" class="px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 border-blue-700 text-blue-700 dark:text-blue-300 bg-white dark:bg-slate-900">1. Data &amp; Berkas Drive</button>
+      <button type="button" onclick="switchM2DetailTab('scopes')" id="m2-tab-btn-scopes" class="px-3.5 py-2 text-xs font-semibold rounded-t-xl text-slate-600 dark:text-slate-300">2. Pekerjaan &amp; Biaya</button>
+      <button type="button" onclick="switchM2DetailTab('docs')" id="m2-tab-btn-docs" class="px-3.5 py-2 text-xs font-semibold rounded-t-xl text-slate-600 dark:text-slate-300">3. Berkas Masuk Notaris</button>
+      <button type="button" onclick="switchM2DetailTab('logs')" id="m2-tab-btn-logs" class="px-3.5 py-2 text-xs font-semibold rounded-t-xl text-slate-600 dark:text-slate-300">4. Riwayat Aktivitas (Logs)</button>
+    </div>
+
+    <div class="p-5 overflow-y-auto flex-1 min-h-0 space-y-5">
+      <div id="m2-tab-panel-info" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div><label class="block font-bold mb-1">Nama Konsumen</label><input type="text" id="m2-edit-konsumen" oninput="markM2Dirty()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          <div>
+            <label class="block font-bold mb-1">Jenis Kustomer</label>
+            <select id="m2-edit-tipe" onchange="toggleM2MitraFields(); markM2Dirty()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none">
+              <option value="Bank">Bank</option><option value="Developer">Developer</option><option value="PT">PT / Perusahaan</option><option value="Individu">Individu / Perorangan</option>
+            </select>
+          </div>
+          <div><label class="block font-bold mb-1" id="m2-lbl-mitra">Nama Mitra / Bank / Instansi</label><input type="text" id="m2-edit-mitra" oninput="markM2Dirty()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          <div id="m2-bank-extra-cabang"><label class="block font-bold mb-1">Cabang Bank</label><input type="text" id="m2-edit-bank-cabang" oninput="markM2Dirty()" placeholder="Nama Cabang (opsional)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          <div id="m2-bank-extra-kacab"><label class="block font-bold mb-1">Kepala Cabang / PIC Bank</label><input type="text" id="m2-edit-bank-kacab" oninput="markM2Dirty()" placeholder="Nama Kacab / PIC (opsional)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          <input type="hidden" id="m2-edit-akta" />
+          <input type="hidden" id="m2-edit-shgb" />
+          <div>
+            <label class="block font-bold mb-1">Tanggal Akad &amp; No. Akad</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="date" id="m2-edit-tgl-akad" onchange="markM2Dirty()" class="px-2 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" />
+              <input type="text" id="m2-edit-no-akad" oninput="markM2Dirty()" placeholder="No. Akad" class="px-2 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" />
+            </div>
+          </div>
+          <div><label class="block font-bold mb-1">Target Selesai</label><input type="date" id="m2-edit-tgl-selesai" onchange="markM2Dirty()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          <div><label class="block font-bold mb-1">Tanggal Akta</label><input type="date" id="m2-edit-tgl-akta" onchange="markM2Dirty()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+          <div><label class="block font-bold mb-1">Nomor Akta</label><input type="text" id="m2-edit-no-akta" oninput="markM2Dirty()" placeholder="No. Akta" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none" /></div>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-800/60 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-extrabold text-indigo-900 dark:text-indigo-200">Daftar Jenis Akta, Kategori &amp; Keterangan Objek (Per Kotak)</div>
+            <span class="text-[10px] text-indigo-600 dark:text-indigo-300">Tersinkron ke Tab Pekerjaan &amp; Biaya</span>
+          </div>
+          <div id="m2-akta-boxes" class="space-y-2"></div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+          <div class="font-bold text-slate-700 dark:text-slate-200">File Terupload di Penyimpanan Cloud Konsumen:</div>
+          <div id="m2-drive-files-summary" class="text-slate-600 dark:text-slate-300">-</div>
+        </div>
+      </div>
+
+      <div id="m2-tab-panel-scopes" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 text-xs">
+          <div class="lg:col-span-5 flex gap-1.5">
+            <input type="text" id="m2-new-cat-name" placeholder="Buat kategori baru (mis: Agunan 1 - HT)..." class="flex-1 px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg outline-none" />
+            <button type="button" onclick="addCategoryM2()" class="px-3 py-1.5 bg-slate-800 text-white font-bold rounded-lg shrink-0">+ Kategori</button>
+          </div>
+          <div class="lg:col-span-7 flex flex-wrap sm:flex-nowrap gap-1.5">
+            <select id="m2-new-scope-cat" class="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg font-bold outline-none"></select>
+            <input type="text" id="m2-new-scope-name" placeholder="Tambah rincian pekerjaan..." class="flex-1 min-w-[140px] px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg outline-none" />
+            <select id="m2-new-scope-regtype" title="Tipe Buku Register" class="px-2 py-1.5 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-300 dark:border-indigo-700 rounded-lg font-bold text-indigo-900 dark:text-indigo-200 outline-none">
+              <option value="PPAT">PPAT (+ Rep PPAT)</option>
+              <option value="NOTARIS">NOTARIL (+ Rep Notaril)</option>
+              <option value="PERIZINAN">PERIZINAN</option>
+            </select>
+            <input type="number" id="m2-new-scope-cost" placeholder="Biaya (Rp)" class="w-24 px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg outline-none" />
+            <button type="button" onclick="addScopeInM2Modal()" class="px-3 py-1.5 bg-blue-700 text-white font-bold rounded-lg shrink-0">+ Rincian</button>
+          </div>
+        </div>
+        <div id="m2-scopes-editor-list" class="space-y-3"></div>
+      </div>
+
+      <div id="m2-tab-panel-docs" class="hidden space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="m2-new-doc-name" placeholder="Nama berkas diterima Notaris (misal: Sertifikat Asli, PBB)..." class="flex-1 min-w-[200px] px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs outline-none" />
+          <select id="m2-new-doc-status" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none">
+            <option value="asli_notaris">Asli di Notaris</option><option value="diterima">Fotokopi Diterima</option><option value="belum">Belum Diserahkan</option>
+          </select>
+          <button type="button" onclick="addNotaryDocInM2()" class="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl">+ Catat Berkas</button>
+        </div>
+        <div id="m2-notary-docs-list" class="space-y-2"></div>
+      </div>
+
+      <div id="m2-tab-panel-logs" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Riwayat aktivitas diambil langsung dari DB_LOGS saat dibuka.</span>
+          <button type="button" onclick="fetchM2LogsLazy(true)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-xs font-bold rounded-lg">Muat Ulang Log</button>
+        </div>
+        <div id="m2-logs-list" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <button type="button" id="m2-btn-pdf-tagihan" onclick="openMenu2PdfModal('tagihan', m2ActiveOrder.id)" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">Cetak Tagihan PDF</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="m2-dirty-badge" class="hidden text-[11px] font-bold text-amber-600">● Ada perubahan belum disimpan</span>
+        <button type="button" onclick="attemptCloseOrderDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Tutup</button>
+        <button type="button" id="m2-btn-save-detail" onclick="saveOrderDetailM2()" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow-md">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL HAPUS PERMANEN ORDER DENGAN ALASAN & AUDIT LOG -->
+<div id="m2-delete-order-modal" class="hidden fixed inset-0 z-[88] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full border border-rose-300 dark:border-rose-800 shadow-2xl overflow-hidden fade-in">
+    <div class="px-5 py-4 bg-rose-700 text-white flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-300 shrink-0"></i>
+        <div>
+          <h4 class="text-sm sm:text-base font-extrabold">Konfirmasi Hapus Permanen Order</h4>
+          <p class="text-[11px] text-rose-100">Data order &amp; berkas akan dihapus. Riwayat penghapusan dicatat ke Log Owner.</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('m2-delete-order-modal')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20">✕</button>
+    </div>
+    <div class="p-5 space-y-4 text-xs">
+      <div id="m2-delete-summary-box" class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-1.5"></div>
+      <div>
+        <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Alasan Penghapusan (Wajib diisi untuk Log Owner) *</label>
+        <textarea id="m2-delete-reason" rows="3" placeholder="Tuliskan alasan mengapa order ini dihapus permanen (misal: Order dibatalkan bank / double input)..."
+          class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-rose-600"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('m2-delete-order-modal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+        <button type="button" id="m2-confirm-delete-btn" onclick="confirmDeleteOrderM2()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold shadow-md">Ya, Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PINDAH / GABUNG ORDER KE GRUP (MENU 2) -->
+<div id="m2-move-group-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in">
+    <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+      <div>
+        <h4 class="text-sm font-extrabold">Gabung / Kembalikan ke Grup</h4>
+        <p id="m2-mg-subtitle" class="text-[11px] text-slate-300">-</p>
+      </div>
+      <button type="button" onclick="closeModal('m2-move-group-modal')" class="p-1 rounded-lg bg-white/10 hover:bg-white/20">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-xs">
+      <input type="hidden" id="m2-mg-order-id" value="" />
+      <div>
+        <label class="block font-bold mb-1">Pilih Grup Tujuan</label>
+        <select id="m2-mg-group-select" onchange="toggleM2MoveGroupNewInput_()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold outline-none"></select>
+      </div>
+      <div id="m2-mg-new-name-wrap" class="hidden">
+        <label class="block font-bold mb-1">Nama Grup Baru *</label>
+        <input type="text" id="m2-mg-new-name" placeholder="Mis: Grup Akad Bank Jatim Des 2026" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 font-bold outline-none" />
+      </div>
+      <div class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 text-[11px] text-indigo-900 dark:text-indigo-200">
+        Folder penyimpanan order ini akan otomatis dipindahkan ke dalam <strong>Folder Grup</strong> tujuan &amp; tercatat di riwayat aktivitas.
+      </div>
+    </div>
+    <div class="px-5 py-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 text-xs">
+      <button type="button" onclick="closeModal('m2-move-group-modal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+      <button type="button" id="m2-mg-confirm-btn" onclick="confirmMoveOrderToGroupM2()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">Masukkan ke Grup</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REVIEW & KONFIRMASI SIMPAN PERUBAHAN (MENU 2) -->
+<div id="m2-review-save-modal" class="hidden fixed inset-0 z-[94] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in">
+    <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div>
+        <h3 class="text-sm font-extrabold">Review &amp; Konfirmasi Simpan</h3>
+        <p class="text-[10px] text-slate-300">Periksa kembali daftar pekerjaan, tipe buku (PPAT/NOTARIL), dan estimasi nomor register sebelum menyimpan.</p>
+      </div>
+      <button type="button" onclick="closeM2ReviewSaveModal()" class="text-slate-300 hover:text-white font-bold px-1.5">✕</button>
+    </div>
+    <div class="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
+      <div id="m2-review-meta" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"></div>
+      <div class="overflow-x-auto max-h-[260px] overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 uppercase text-[10px] text-slate-600 dark:text-slate-300">
+            <tr>
+              <th class="p-2">Kategori</th>
+              <th class="p-2">Rincian</th>
+              <th class="p-2">Tipe</th>
+              <th class="p-2">No. Buku / Rep</th>
+              <th class="p-2 text-right">Biaya</th>
+            </tr>
+          </thead>
+          <tbody id="m2-review-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+      <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 space-y-2">
+        <div class="font-extrabold text-amber-900 dark:text-amber-200">Apakah Anda yakin menyimpan perubahan ini?</div>
+        <p class="text-[10px] text-amber-800/90 dark:text-amber-300">Masukkan password masuk akun Anda. Perubahan akan tercatat di Log Aktivitas atas nama akun Anda.</p>
+        <input type="password" id="m2-review-pw-input" placeholder="Masukkan password masuk..." onkeydown="if(event.key==='Enter') confirmM2ReviewSave();" class="w-full px-3 py-2 rounded-lg border border-amber-400 dark:border-amber-600 bg-white dark:bg-slate-900 font-bold outline-none" />
+      </div>
+    </div>
+    <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2 shrink-0">
+      <button type="button" onclick="closeM2ReviewSaveModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold text-xs">Kembali</button>
+      <button type="button" id="m2-review-confirm-btn" onclick="confirmM2ReviewSave()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">Ya, Simpan Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI PASSWORD MASUK (MENU 2) -->
+<div id="m2-password-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in">
+    <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+      <h3 id="m2-pw-title" class="text-xs font-extrabold">Konfirmasi Password Masuk</h3>
+      <button type="button" onclick="closeM2PasswordModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+    </div>
+    <div class="p-5 space-y-3 text-xs">
+      <p id="m2-pw-desc" class="text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Password Masuk Akun Anda</label>
+        <input type="password" id="m2-pw-input" placeholder="Masukkan password login..." onkeydown="if(event.key==='Enter') submitM2PasswordModal();" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 outline-none font-bold" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeM2PasswordModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold">Batal</button>
+        <button type="button" id="m2-pw-submit-btn" onclick="submitM2PasswordModal()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold">Konfirmasi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let m2ActiveOrder = null;
+  let m2IsDirty = false;
+  let m2LogsLoadedFor = null;
+
+  function markM2Dirty(flag = true) {
+    m2IsDirty = flag;
+    document.getElementById('m2-dirty-badge')?.classList.toggle('hidden', !flag);
+  }
+
+  function populateM2MitraFilter() {
+    const sel = document.getElementById('m2-filter-mitra');
+    if (!sel) return;
+    const current = sel.value;
+    const set = new Set();
+    (typeof getKpiFilteredOrders === 'function' ? getKpiFilteredOrders() : (window.DN_ORDERS || [])).forEach(o => { if (o.kategoriNama) set.add(o.kategoriNama); });
+    sel.innerHTML = '<option value="ALL">Semua Bank / Mitra</option>' +
+      Array.from(set).sort().map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+    if (Array.from(set).includes(current)) sel.value = current;
+  }
+
+  function getFilteredOrdersM2() {
+    const q = (document.getElementById('m2-filter-search')?.value || '').trim().toLowerCase();
+    const tipe = document.getElementById('m2-filter-tipe')?.value || 'ALL';
+    const mitra = document.getElementById('m2-filter-mitra')?.value || 'ALL';
+    const status = document.getElementById('m2-filter-status')?.value || 'ALL';
+
+    return (window.DN_ORDERS || []).filter(o => {
+      if (tipe !== 'ALL' && o.kategoriTipe !== tipe) return false;
+      if (mitra !== 'ALL' && o.kategoriNama !== mitra) return false;
+      const scopes = o.scopes || [];
+      if (status === 'berjalan' && !scopes.some(s => s.status !== 'selesai')) return false;
+      if (status === 'kendala' && !scopes.some(s => Number(s.commentCount || 0) > 0 || s.status === 'kendala')) return false;
+      if (status === 'selesai' && !(scopes.length > 0 && scopes.every(s => s.status === 'selesai'))) return false;
+      if (status === 'belum_lunas' && !scopes.some(s => !s.isPaid && (Number(s.cost) || 0) > 0)) return false;
+      if (q) {
+        const hay = [o.id, o.konsumen, o.kategoriNama, o.noShgb, o.noAkta, o.jenisAkta].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderKpiScopesM2() {
+    const box = document.getElementById('kpi-scope-breakdown');
+    if (!box) return;
+    let belum = 0, proses = 0, kendala = 0, selesai = 0, lunas = 0, piutang = 0;
+    (window.DN_ORDERS || []).forEach(o => {
+      const oSteps = (o.notaryProgress && Array.isArray(o.notaryProgress.steps)) ? o.notaryProgress.steps : [];
+      (o.scopes || []).forEach(s => {
+        const hasSteps = oSteps.some(st => st.scopeId && String(st.scopeId) === String(s.id));
+        const effStatus = s.status === 'selesai' ? 'selesai' : ((s.status === 'proses' || hasSteps) ? 'proses' : 'belum');
+        if (effStatus === 'selesai') selesai++;
+        else if (effStatus === 'proses') proses++;
+        else belum++;
+        if (Number(s.commentCount || 0) > 0 || s.status === 'kendala') kendala++;
+        if (s.isPaid) lunas += (Number(s.cost) || 0);
+        else piutang += (Number(s.cost) || 0);
+      });
+    });
+    box.innerHTML = `
+      <button type="button" onclick="openKpiDetailModal('scopes', 'belum')" class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:shadow-md transition cursor-pointer"><div class="text-[10px] font-bold uppercase text-slate-500">Belum Mulai</div><div class="text-lg font-extrabold">${belum}</div></button>
+      <button type="button" onclick="openKpiDetailModal('scopes', 'proses')" class="text-left p-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 hover:shadow-md transition cursor-pointer"><div class="text-[10px] font-bold uppercase text-blue-700 dark:text-blue-300">Sedang Proses</div><div class="text-lg font-extrabold">${proses}</div></button>
+      <button type="button" onclick="openKpiDetailModal('scopes', 'kendala')" class="text-left p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 hover:shadow-md transition cursor-pointer"><div class="text-[10px] font-bold uppercase text-rose-700 dark:text-rose-300">Ada Kendala</div><div class="text-lg font-extrabold">${kendala}</div></button>
+      <button type="button" onclick="openKpiDetailModal('scopes', 'selesai')" class="text-left p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 hover:shadow-md transition cursor-pointer"><div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">Selesai</div><div class="text-lg font-extrabold">${selesai}</div></button>
+      <button type="button" onclick="openKpiDetailModal('scopes', 'lunas')" class="text-left p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 hover:shadow-md transition cursor-pointer"><div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">Total Lunas</div><div class="text-sm font-extrabold">${formatRupiah(lunas)}</div></button>
+      <button type="button" onclick="openKpiDetailModal('scopes', 'piutang')" class="text-left p-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/40 hover:shadow-md transition cursor-pointer"><div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">Total Piutang</div><div class="text-sm font-extrabold">${formatRupiah(piutang)}</div></button>
+    `;
+    const zeroOrdersCount = (window.DN_ORDERS || []).filter(o => (o.scopes || []).some(s => (Number(s.cost) || 0) <= 0 && !s.isPaid)).length;
+    if (zeroOrdersCount > 0) {
+      box.innerHTML += `<div class="col-span-full px-3.5 py-2 rounded-xl bg-amber-100/90 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-100 text-[11px] font-bold flex flex-wrap items-center justify-between gap-2"><span>⚠ Peringatan: Ada ${zeroOrdersCount} order dengan pekerjaan belum memiliki biaya (Rp0). Silakan klik lonceng di kanan atas atau lengkapi pada tab Pekerjaan &amp; Biaya.</span><button type="button" onclick="if(typeof toggleNotifPanel==='function'){setNotifFilter('warning');toggleNotifPanel(true);}" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[10px] font-black">Lihat di Lonceng</button></div>`;
+    }
+    if (typeof refreshAppNotifBell === 'function') refreshAppNotifBell();
+  }
+
+  function formatRegNoDisplayM2(regType, regNumber, regPeriod) {
+    if (regNumber === '' || regNumber === null || regNumber === undefined) return '';
+    var n = parseInt(regNumber, 10);
+    if (!n || isNaN(n)) return '';
+    var pad2 = n < 10 ? ('0' + n) : String(n);
+    var rt = String(regType || '').toUpperCase();
+    var rp = String(regPeriod || '');
+    if (rt === 'PPAT') {
+      var yr = rp.slice(0, 4) || String(new Date().getFullYear());
+      return pad2 + '/' + yr;
+    }
+    if (rt === 'NOTARIS') return pad2;
+    return String(n);
+  }
+
+  function renderMenu2() {
+    populateM2MitraFilter();
+    renderKpiScopesM2();
+
+    const canPdf = hasPermAction('canPrintPdf');
+    document.getElementById('m2-pdf-buttons')?.classList.toggle('hidden', !canPdf);
+
+    const list = getFilteredOrdersM2();
+    const tbody = document.getElementById('m2-orders-tbody');
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400 italic">Tidak ada order yang cocok dengan filter.</td></tr>';
+      return;
+    }
+
+    const canEditM2 = hasPermAction('canEdit');
+    const buildOrderRowM2 = (o, inGroup) => {
+      const scopes = o.scopes || [];
+      const doneCount = scopes.filter(s => s.status === 'selesai').length;
+      const orderSteps = (o.notaryProgress && Array.isArray(o.notaryProgress.steps)) ? o.notaryProgress.steps : [];
+      const issueCount = scopes.filter(s => Number(s.commentCount || 0) > 0 || s.status === 'kendala').length;
+      const zeroCostCount = scopes.filter(s => (Number(s.cost) || 0) <= 0 && !s.isPaid).length;
+      const sumProgress = scopes.reduce((acc, s) => {
+        if (s.status === 'selesai') return acc + 1;
+        const stList = orderSteps.filter(st => st.scopeId && String(st.scopeId) === String(s.id));
+        if (stList.length > 0) return acc + (stList.filter(st => st.done).length / stList.length);
+        return acc;
+      }, 0);
+      const pct = scopes.length ? Math.round((sumProgress / scopes.length) * 100) : 0;
+      const totalCost = scopes.reduce((a, s) => a + (Number(s.cost) || 0), 0);
+      const paidCost = scopes.filter(s => s.isPaid).reduce((a, s) => a + (Number(s.cost) || 0), 0);
+
+      const badges = scopes.slice(0, 4).map(s => {
+        const hasSteps = orderSteps.some(st => st.scopeId && String(st.scopeId) === String(s.id));
+        const hasKendala = Number(s.commentCount || 0) > 0 || s.status === 'kendala';
+        const effStatus = s.status === 'selesai' ? 'selesai' : ((s.status === 'proses' || hasSteps) ? 'proses' : 'belum');
+        const clr = effStatus === 'selesai' ? 'bg-emerald-100 text-emerald-800'
+          : hasKendala ? 'bg-rose-100 text-rose-800 border border-rose-300'
+          : effStatus === 'proses' ? 'bg-blue-100 text-blue-800'
+          : 'bg-slate-100 text-slate-700';
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${clr}">${escapeHtml(s.name)}${hasKendala ? ' • Kendala' : ''}</span>`;
+      }).join(' ') + (scopes.length > 4 ? ` <span class="text-[10px] text-slate-400">+${scopes.length - 4}</span>` : '');
+
+      return `
+        <tr class="${inGroup ? 'bg-indigo-50/25 dark:bg-indigo-950/15' : ''} hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <td class="py-3.5 ${inGroup ? 'pl-8 pr-4 border-l-4 border-indigo-400' : 'px-4'} align-top">
+            <div class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(o.konsumen)}</div>
+            <div class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-[11px] font-bold">${escapeHtml(o.kategoriTipe || 'Mitra')} — ${escapeHtml(o.kategoriNama || '-')}</div>
+            ${(!inGroup && o.groupNote) ? `<div class="mt-1 inline-block px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[9px] font-bold">${escapeHtml(o.groupNote)}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-4 align-top"><div class="font-bold text-slate-700 dark:text-slate-300">${escapeHtml(o.id)}</div><div class="text-[11px] text-slate-500 mt-0.5">Akad: ${escapeHtml(o.tglAkad || '-')}</div></td>
+          <td class="py-3.5 px-4 align-top"><div class="font-semibold">${escapeHtml(o.jenisAkta)}</div><div class="text-[11px] text-slate-500 mt-0.5">SHGB: ${escapeHtml(o.noShgb || '-')}</div></td>
+          <td class="py-3.5 px-4 align-top max-w-xs space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold"><span>${doneCount}/${scopes.length} Selesai (${pct}%)</span><span class="flex items-center gap-1">${zeroCostCount ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[9px] font-black">⚠ ${zeroCostCount} Biaya Rp0</span>` : ''}${issueCount ? `<span class="text-rose-600">${issueCount} Kendala</span>` : ''}</span></div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full ${issueCount ? 'bg-amber-500' : 'bg-emerald-600'}" style="width:${pct}%"></div></div>
+            <div class="flex flex-wrap gap-1">${badges}</div>
+          </td>
+          <td class="py-3.5 px-4 align-top"><div class="font-extrabold">${formatRupiah(totalCost)}</div><div class="text-[11px] ${paidCost >= totalCost && totalCost > 0 ? 'text-emerald-600 font-bold' : 'text-amber-600'} mt-0.5">Terbayar: ${formatRupiah(paidCost)}</div></td>
+          <td class="py-3.5 px-4 align-top text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="openOrderDetailM2('${o.id}')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold">Detail / Edit</button>
+            ${(inGroup && canEditM2) ? `<button type="button" onclick="splitOrdersGroupM2(['${o.id}'], '${escapeHtml(o.konsumen)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">Pisah</button>` : ''}
+            ${(!inGroup && canEditM2) ? `<button type="button" onclick="openMoveOrderToGroupModalM2('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold">Gabung Grup</button>` : ''}
+            ${canPdf ? `<button type="button" onclick="openMenu2PdfModal('tagihan', '${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-bold">Tagihan</button>` : ''}
+          </td>
+        </tr>
+      `;
+    };
+
+    const groups = {};
+    const groupOrder = [];
+    const singles = [];
+    list.forEach(o => {
+      const gid = String(o.groupId || '').trim();
+      if (gid) {
+        if (!groups[gid]) {
+          groups[gid] = { id: gid, name: String(o.groupName || ('Grup ' + gid)), items: [] };
+          groupOrder.push(gid);
+        }
+        groups[gid].items.push(o);
+      } else {
+        singles.push(o);
+      }
+    });
+
+    if (!window._openM2Groups) window._openM2Groups = {};
+    const groupsHtml = groupOrder.map(gid => {
+      const g = groups[gid];
+      const isOpen = window._openM2Groups[gid] === true;
+      const idsJson = JSON.stringify(g.items.map(x => x.id)).replace(/"/g, '&quot;');
+      const gTotalCost = g.items.reduce((acc, o) => acc + (o.scopes || []).reduce((a, s) => a + (Number(s.cost) || 0), 0), 0);
+      const headerRow = `
+        <tr class="bg-indigo-100/70 dark:bg-indigo-950/50 border-t-2 border-indigo-300 dark:border-indigo-700">
+          <td colspan="4" class="py-2.5 px-4">
+            <button type="button" onclick="toggleM2GroupOpen('${gid}')" class="flex items-center gap-2.5 text-left">
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-700 text-white text-xs font-extrabold">📁 ${g.items.length}</span>
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-indigo-950 dark:text-indigo-100">${escapeHtml(g.name)}</div>
+                <div class="text-[10px] text-indigo-700 dark:text-indigo-300">${escapeHtml(g.id)} • Klik untuk ${isOpen ? 'tutup' : 'buka'} daftar order dalam grup</div>
+              </div>
+            </button>
+          </td>
+          <td class="py-2.5 px-4 font-extrabold text-indigo-900 dark:text-indigo-200 text-xs">${formatRupiah(gTotalCost)}</td>
+          <td class="py-2.5 px-4 text-right whitespace-nowrap">
+            ${canEditM2 ? `<button type="button" onclick="splitOrdersGroupM2(${idsJson}, 'semua isi ${escapeHtml(g.name)}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">Pisah Semua</button>` : ''}
+          </td>
+        </tr>
+      `;
+      return headerRow + (isOpen ? g.items.map(o => buildOrderRowM2(o, true)).join('') : '');
+    }).join('');
+
+    tbody.innerHTML = groupsHtml + singles.map(o => buildOrderRowM2(o, false)).join('');
+    lucide.createIcons();
+  }
+
+  function openOrderDetailM2(orderId) {
+    const src = (window.DN_ORDERS || []).find(x => x.id === orderId);
+    if (!src) return;
+    m2ActiveOrder = JSON.parse(JSON.stringify(src));
+    m2ExtraCategories = [];
+    m2LogsLoadedFor = null;
+    markM2Dirty(false);
+
+    document.getElementById('m2-modal-order-id').textContent = m2ActiveOrder.id;
+    document.getElementById('m2-modal-konsumen').textContent = m2ActiveOrder.konsumen;
+    document.getElementById('m2-modal-subtitle').textContent = (m2ActiveOrder.kategoriNama || '-') + ' • ' + m2ActiveOrder.jenisAkta;
+
+
+
+    document.getElementById('m2-edit-konsumen').value = m2ActiveOrder.konsumen || '';
+    document.getElementById('m2-edit-tipe').value = m2ActiveOrder.kategoriTipe || 'Bank';
+    document.getElementById('m2-edit-mitra').value = m2ActiveOrder.bankNama || m2ActiveOrder.kategoriNama || '';
+    if (document.getElementById('m2-edit-bank-cabang')) document.getElementById('m2-edit-bank-cabang').value = m2ActiveOrder.bankCabang || '';
+    if (document.getElementById('m2-edit-bank-kacab')) document.getElementById('m2-edit-bank-kacab').value = m2ActiveOrder.bankKacab || '';
+    document.getElementById('m2-edit-akta').value = m2ActiveOrder.jenisAkta || '';
+    document.getElementById('m2-edit-shgb').value = m2ActiveOrder.noShgb || '';
+    toggleM2MitraFields();
+    renderM2AktaBoxes();
+    document.getElementById('m2-edit-tgl-akad').value = m2ActiveOrder.tglAkad || '';
+    document.getElementById('m2-edit-no-akad').value = m2ActiveOrder.noAkad || '';
+    document.getElementById('m2-edit-tgl-selesai').value = m2ActiveOrder.tglSelesai || '';
+    document.getElementById('m2-edit-tgl-akta').value = m2ActiveOrder.tglAkta || '';
+    document.getElementById('m2-edit-no-akta').value = m2ActiveOrder.noAkta || '';
+
+    const up = m2ActiveOrder.uploads || {};
+    const fmtFiles = (arr) => (arr || []).map(x => typeof x === 'string' ? x : (x.customTitle ? (x.customTitle + ' (' + (x.name || '') + ')') : (x.name || ''))).filter(Boolean);
+    document.getElementById('m2-drive-files-summary').innerHTML = `
+      <div>• <strong>Konsumen &amp; SPPK:</strong> ${fmtFiles(up.konsumen).length ? escapeHtml(fmtFiles(up.konsumen).join(', ')) : 'Belum ada file'}</div>
+      <div>• <strong>Perusahaan / Mitra:</strong> ${fmtFiles(up.perusahaan).length ? escapeHtml(fmtFiles(up.perusahaan).join(', ')) : 'Belum ada file'}</div>
+      <div>• <strong>Sertifikat &amp; Objek:</strong> ${fmtFiles(up.agunan).length ? escapeHtml(fmtFiles(up.agunan).join(', ')) : 'Belum ada file'}</div>
+      <div>• <strong>Lampiran Lainnya:</strong> ${fmtFiles(up.lainnya).length ? escapeHtml(fmtFiles(up.lainnya).join(', ')) : 'Belum ada file'}</div>
+      <div>• <strong>Tanda Terima Balik:</strong> ${fmtFiles(up.tanda_terima).length ? escapeHtml(fmtFiles(up.tanda_terima).join(', ')) : 'Belum ada file'}</div>
+    `;
+
+    // Terapkan RBAC di Modal Detail
+    document.getElementById('m2-btn-save-detail')?.classList.toggle('hidden', !hasPermAction('canEdit'));
+    document.getElementById('m2-btn-delete-order')?.classList.toggle('hidden', !hasPermAction('canDeletePermanent'));
+    document.getElementById('m2-btn-pdf-tagihan')?.classList.toggle('hidden', !hasPermAction('canPrintPdf'));
+
+    renderM2ScopesEditor();
+    renderM2NotaryDocs();
+    switchM2DetailTab('info');
+    document.getElementById('order-detail-modal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  function switchM2DetailTab(tab) {
+    ['info', 'scopes', 'docs', 'logs'].forEach(k => {
+      document.getElementById('m2-tab-panel-' + k)?.classList.toggle('hidden', k !== tab);
+      const btn = document.getElementById('m2-tab-btn-' + k);
+      if (btn) {
+        btn.className = k === tab
+          ? 'px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 border-blue-700 text-blue-700 dark:text-blue-300 bg-white dark:bg-slate-900'
+          : 'px-3.5 py-2 text-xs font-semibold rounded-t-xl text-slate-600 dark:text-slate-300';
+      }
+    });
+    if (tab === 'logs' && m2ActiveOrder && m2LogsLoadedFor !== m2ActiveOrder.id) fetchM2LogsLazy(false);
+  }
+
+  let m2ExtraCategories = [];
+
+  function getM2CategoriesList() {
+    const cats = m2ExtraCategories.slice();
+    (m2ActiveOrder?.scopes || []).forEach(s => {
+      const c = (s.category || 'Umum').trim() || 'Umum';
+      if (!cats.includes(c)) cats.push(c);
+    });
+    if (!cats.length) cats.push('Umum');
+    return cats;
+  }
+
+  function addCategoryM2() {
+    const inp = document.getElementById('m2-new-cat-name');
+    const name = (inp?.value || '').trim();
+    if (!name) return showToast('Tulis nama kategori baru terlebih dahulu.', 'error');
+    askM2LoginPassword(
+      'Tambah Kategori Pekerjaan',
+      `Masukkan password masuk untuk menambahkan kategori "${name}".`,
+      () => {
+        if (!m2ExtraCategories.includes(name)) m2ExtraCategories.push(name);
+        if (inp) inp.value = '';
+        markM2Dirty();
+        renderM2ScopesEditor();
+        const sel = document.getElementById('m2-new-scope-cat');
+        if (sel) sel.value = name;
+        showToast(`Kategori "${name}" ditambahkan ke draft.`, 'success');
+      },
+      true
+    );
+  }
+
+  function renameCategoryM2(oldName) {
+    const newName = prompt('Ubah nama kategori "' + oldName + '" menjadi:', oldName);
+    if (!newName || !newName.trim() || newName.trim() === oldName) return;
+    const clean = newName.trim();
+    m2ExtraCategories = m2ExtraCategories.map(c => c === oldName ? clean : c);
+    (m2ActiveOrder.scopes || []).forEach(s => { if ((s.category || 'Umum') === oldName) s.category = clean; });
+    markM2Dirty();
+    renderM2ScopesEditor();
+  }
+
+  function deleteCategoryM2(catName) {
+    const count = (m2ActiveOrder.scopes || []).filter(s => (s.category || 'Umum') === catName).length;
+    const desc = count > 0
+      ? `Masukkan password masuk untuk menghapus kategori "${catName}" beserta ${count} rincian pekerjaan di dalamnya.`
+      : `Masukkan password masuk untuk menghapus kategori "${catName}".`;
+    askM2LoginPassword(
+      'Hapus Kategori Pekerjaan',
+      desc,
+      () => {
+        m2ExtraCategories = m2ExtraCategories.filter(c => c !== catName);
+        m2ActiveOrder.scopes = (m2ActiveOrder.scopes || []).filter(s => (s.category || 'Umum') !== catName);
+        markM2Dirty();
+        renderM2ScopesEditor();
+        showToast(`Kategori "${catName}" dihapus dari draft. Klik Simpan Perubahan untuk memproses.`, 'info');
+      },
+      true
+    );
+  }
+
+  let m2PwCallback = null;
+  function askM2LoginPassword(title, desc, onVerified, requireServerVerify) {
+    m2PwCallback = { fn: onVerified, verifyServer: requireServerVerify !== false };
+    document.getElementById('m2-pw-title').textContent = title || 'Konfirmasi Password Masuk';
+    document.getElementById('m2-pw-desc').textContent = desc || 'Masukkan password login akun Anda untuk melanjutkan. Aksi ini tercatat di Log Aktivitas.';
+    const inp = document.getElementById('m2-pw-input');
+    inp.value = '';
+    document.getElementById('m2-password-modal').classList.remove('hidden');
+    setTimeout(() => inp.focus(), 60);
+  }
+  function closeM2PasswordModal() {
+    m2PwCallback = null;
+    document.getElementById('m2-password-modal')?.classList.add('hidden');
+  }
+  function submitM2PasswordModal() {
+    const pw = (document.getElementById('m2-pw-input')?.value || '');
+    if (!pw) return showToast('Password masuk wajib diisi.', 'error');
+    const cb = m2PwCallback;
+    if (!cb) return closeM2PasswordModal();
+    if (!cb.verifyServer) {
+      closeM2PasswordModal();
+      if (typeof cb.fn === 'function') cb.fn(pw);
+      return;
+    }
+    const btn = document.getElementById('m2-pw-submit-btn');
+    if (btn) btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function() {
+        if (btn) btn.disabled = false;
+        closeM2PasswordModal();
+        if (typeof cb.fn === 'function') cb.fn(pw);
+      })
+      .withFailureHandler(function(err) {
+        if (btn) btn.disabled = false;
+        showToast((err && err.message) || 'Password masuk salah.', 'error');
+      })
+      .verifyCurrentPasswordGAS(window.DN_SESSION.token, pw);
+  }
+
+  function removeScopeItemM2(idx) {
+    const item = (m2ActiveOrder && m2ActiveOrder.scopes) ? m2ActiveOrder.scopes[idx] : null;
+    if (!item) return;
+    askM2LoginPassword(
+      'Hapus Rincian Pekerjaan',
+      `Masukkan password masuk untuk menghapus "${item.name || 'Item ini'}". Penghapusan dicatat atas nama akun Anda.`,
+      () => {
+        m2ActiveOrder.scopes.splice(idx, 1);
+        markM2Dirty();
+        renderM2ScopesEditor();
+        showToast('Item dihapus dari draft. Klik Simpan Perubahan untuk memproses.', 'info');
+      },
+      true
+    );
+  }
+
+  function removeNotaryDocM2(idx) {
+    const item = (m2ActiveOrder && m2ActiveOrder.akadBroughtDocs) ? m2ActiveOrder.akadBroughtDocs[idx] : null;
+    if (!item) return;
+    const msg = `Apakah Anda yakin menghapus berkas "${item.name || 'Berkas ini'}" dari daftar dokumen terintegrasi (Menu 2 & Menu 3)?`;
+    const runDelete = () => {
+      m2ActiveOrder.akadBroughtDocs.splice(idx, 1);
+      markM2Dirty();
+      renderM2NotaryDocs();
+    };
+    if (typeof showAppConfirm === 'function') {
+      showAppConfirm('Hapus Dokumen Order', msg, runDelete, { isDanger: true, confirmText: 'Ya, Hapus' });
+    } else if (confirm(msg)) {
+      runDelete();
+    }
+  }
+
+  function toggleM2MitraFields() {
+    const tipe = (document.getElementById('m2-edit-tipe')?.value || 'Bank');
+    const isBank = tipe === 'Bank';
+    document.getElementById('m2-bank-extra-cabang')?.classList.toggle('hidden', !isBank);
+    document.getElementById('m2-bank-extra-kacab')?.classList.toggle('hidden', !isBank);
+    const lbl = document.getElementById('m2-lbl-mitra');
+    if (lbl) lbl.textContent = isBank ? 'Nama Bank' : (tipe === 'Individu' ? 'Nama Individu / Pengorder' : (tipe === 'Developer' ? 'Nama Developer' : 'Nama PT / Perusahaan'));
+  }
+
+  function renderM2AktaBoxes() {
+    const box = document.getElementById('m2-akta-boxes');
+    if (!box || !m2ActiveOrder) return;
+    const scopes = m2ActiveOrder.scopes || [];
+    if (!scopes.length) {
+      box.innerHTML = '<div class="text-[11px] text-slate-400 italic">Belum ada rincian akta. Tambahkan melalui Tab 2 (Pekerjaan & Biaya).</div>';
+      return;
+    }
+    box.innerHTML = scopes.map((s, idx) => {
+      const regBadge = s.regType
+        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${s.regType === 'PPAT' ? 'bg-indigo-100 text-indigo-800' : (s.regType === 'NOTARIS' ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800')}">${escapeHtml(s.regType === 'NOTARIS' ? 'NOTARIL' : s.regType)}${s.regNumber ? ' ' + escapeHtml(formatRegNoDisplayM2(s.regType, s.regNumber, s.regPeriod)) : ''}${s.repertoriumNo ? ' • Rep ' + (s.regType === 'NOTARIS' ? 'Notaril' : 'PPAT') + ' #' + escapeHtml(String(s.repertoriumNo)) : ''}</span>`
+        : '';
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+          <div class="md:col-span-4 flex flex-wrap items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">${idx + 1}</span>
+            <span>${escapeHtml(s.aktaType || s.name || '-')}</span>
+            ${regBadge}
+          </div>
+          <div class="md:col-span-3 text-[11px] text-slate-500">
+            PIC: <strong class="text-sky-700 dark:text-sky-300">${escapeHtml(s.picName || 'Belum ditentukan')}</strong>
+          </div>
+          <div class="md:col-span-5">
+            <input type="text" value="${escapeHtml(s.objekNote || '')}" oninput="m2ActiveOrder.scopes[${idx}].objekNote = this.value; markM2Dirty();"
+              placeholder="Ket. Objek / No. SHGB / HM..."
+              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-[11px] outline-none" />
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateM2ScopePic(idx, selEl) {
+    if (!m2ActiveOrder || !m2ActiveOrder.scopes[idx]) return;
+    const staffId = selEl.value || '';
+    const staffName = staffId ? (selEl.options[selEl.selectedIndex]?.text || '') : '';
+    m2ActiveOrder.scopes[idx].picStaffId = staffId;
+    m2ActiveOrder.scopes[idx].picName = staffName;
+    markM2Dirty();
+    renderM2AktaBoxes();
+  }
+
+  function renderM2ScopesEditor() {
+    const box = document.getElementById('m2-scopes-editor-list');
+    const scopes = m2ActiveOrder.scopes || [];
+    const cats = getM2CategoriesList();
+
+    const sel = document.getElementById('m2-new-scope-cat');
+    if (sel) {
+      const prev = sel.value;
+      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(prev)) sel.value = prev;
+    }
+
+    if (!scopes.length && !m2ExtraCategories.length) {
+      box.innerHTML = '<div class="text-xs text-slate-400 italic py-4 text-center">Belum ada item pekerjaan.</div>';
+      return;
+    }
+
+    box.innerHTML = cats.map((cat, catIdx) => {
+      const items = scopes.map((s, idx) => ({ s: s, idx: idx })).filter(x => ((x.s.category || 'Umum').trim() || 'Umum') === cat);
+      const subTotal = items.reduce((a, x) => a + (Number(x.s.cost) || 0), 0);
+      return `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-blue-700 text-white text-[10px] font-extrabold">${catIdx + 1}</span>
+              <span class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(cat)}</span>
+              <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">(${formatRupiah(subTotal)})</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="renameCategoryM2('${escapeHtml(cat)}')" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[10px] font-bold">Ubah Nama</button>
+              <button type="button" onclick="deleteCategoryM2('${escapeHtml(cat)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-bold">Hapus</button>
+            </div>
+          </div>
+          <div class="p-3 space-y-2">
+            ${items.length ? items.map(it => {
+              const s = it.s;
+              const idx = it.idx;
+              const paidDateVal = (s.paidAt && /^\d{4}-\d{2}-\d{2}$/.test(String(s.paidAt).slice(0, 10))) ? String(s.paidAt).slice(0, 10) : '';
+              const sLinkedSteps = ((m2ActiveOrder.notaryProgress && m2ActiveOrder.notaryProgress.steps) || []).filter(st => st.scopeId && String(st.scopeId) === String(s.id));
+              const sDoneSteps = sLinkedSteps.filter(st => st.done).length;
+              const sPctSteps = sLinkedSteps.length ? Math.round((sDoneSteps / sLinkedSteps.length) * 100) : (s.status === 'selesai' ? 100 : 0);
+              const effStatusDetail = s.status === 'selesai' ? 'selesai' : ((s.status === 'proses' || sLinkedSteps.length > 0) ? 'proses' : 'belum');
+              const hasKendalaDetail = Number(s.commentCount || 0) > 0 || s.status === 'kendala';
+              return `
+                <div class="p-3 rounded-xl border ${((Number(s.cost) || 0) <= 0 && !s.isPaid) ? 'border-amber-400 bg-amber-50/70 dark:bg-amber-950/25' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'} space-y-2 text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-extrabold text-sm text-slate-900 dark:text-white flex flex-wrap items-center gap-1.5">
+                      <span>${escapeHtml(s.name)}</span>
+                      ${sLinkedSteps.length ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 text-[9px] font-bold">${sPctSteps}% (${sDoneSteps}/${sLinkedSteps.length} langkah)</span>` : ''}
+                      ${s.regType ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${s.regType === 'PPAT' ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200' : (s.regType === 'NOTARIS' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200')}">${escapeHtml(s.regType === 'NOTARIS' ? 'NOTARIL' : s.regType)}${s.regNumber ? ' ' + escapeHtml(formatRegNoDisplayM2(s.regType, s.regNumber, s.regPeriod)) : ''}${s.repertoriumNo ? ' • Rep ' + (s.regType === 'NOTARIS' ? 'Notaril' : 'PPAT') + ' #' + escapeHtml(String(s.repertoriumNo)) : ''}</span>` : ''}
+                      <select onchange="updateM2ScopePic(${idx}, this)" title="PIC Progres Pekerjaan" class="px-2 py-0.5 rounded-lg border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 text-[10px] font-bold outline-none">
+                        <option value="">-- PIC Belum Diatur --</option>
+                        ${(window.DN_STAFF_PICS || []).map(st => `<option value="${escapeHtml(st.staffId)}" ${(String(s.picStaffId || '') === String(st.staffId) || (!s.picStaffId && s.picName && s.picName === st.nama)) ? 'selected' : ''}>${escapeHtml(st.nama)}</option>`).join('')}
+                        ${s.picStaffId && !(window.DN_STAFF_PICS || []).some(st => String(st.staffId) === String(s.picStaffId)) ? `<option value="${escapeHtml(s.picStaffId)}" selected>${escapeHtml(s.picName || s.picStaffId)}</option>` : ''}
+                      </select>
+                      ${hasKendalaDetail ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-100 text-rose-700 border border-rose-300 dark:bg-rose-900/50 dark:text-rose-200">⚠ Ada Kendala${Number(s.commentCount || 0) > 0 ? ' (' + Number(s.commentCount) + ' catatan)' : ''}</span>` : ''}
+                      <button type="button" onclick="removeScopeItemM2(${idx});" title="Hapus rincian" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold">✕</button>
+                      ${s.objekNote ? `<div class="w-full text-[10px] font-normal text-slate-500 dark:text-slate-400">Ket. Objek: ${escapeHtml(s.objekNote)}</div>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select onchange="updateM2ScopeField(${idx}, 'status', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 font-bold">
+                        <option value="belum" ${effStatusDetail === 'belum' ? 'selected' : ''}>Belum Mulai</option>
+                        <option value="proses" ${effStatusDetail === 'proses' ? 'selected' : ''}>Sedang Diproses</option>
+                        <option value="selesai" ${effStatusDetail === 'selesai' ? 'selected' : ''}>Selesai</option>
+                      </select>
+                      <div class="flex items-center gap-1">
+                        ${((Number(s.cost) || 0) <= 0 && !s.isPaid) ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[9px] font-black">⚠ Belum ada biaya</span>` : `<span class="text-[10px] font-bold text-slate-500">${formatRupiah(s.cost)}</span>`}
+                        <input type="number" value="${Number(s.cost) || 0}" onchange="updateM2ScopeField(${idx}, 'cost', Number(this.value)||0); renderM2ScopesEditor();" class="w-28 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 font-bold text-right" />
+                      </div>
+                      <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border cursor-pointer ${s.isPaid ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-600'} font-bold">
+                        <input type="checkbox" ${s.isPaid ? 'checked' : ''} onchange="toggleM2ScopePaid(${idx}, this.checked)" />
+                        <span>${s.isPaid ? 'Sudah Dibayar' : 'Belum Bayar'}</span>
+                      </label>
+                      ${s.isPaid ? `
+                        <input type="date" value="${escapeHtml(paidDateVal)}" onchange="updateM2ScopeField(${idx}, 'paidAt', this.value)" title="Tanggal Pembayaran"
+                          class="px-2 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-900 font-bold outline-none" />
+                      ` : ''}
+                    </div>
+                  </div>
+                  ${(s.status === 'proses' || hasKendalaDetail) ? `
+                    <input type="text" value="${escapeHtml(hasKendalaDetail ? (s.issueNote || s.note || '') : (s.processNote || ''))}"
+                      oninput="updateM2ScopeNote(${idx}, this.value)" placeholder="${hasKendalaDetail ? 'Catatan kendala...' : 'Catat progres terkini...'}"
+                      class="w-full px-3 py-1.5 rounded-lg border ${hasKendalaDetail ? 'border-rose-300 dark:border-rose-700 bg-rose-50/40 dark:bg-rose-950/20' : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800'} text-xs outline-none" />
+                  ` : ''}
+                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300">Langkah Progres (${sDoneSteps}/${sLinkedSteps.length})</span>
+                      <button type="button" onclick="saveM2ScopeSteps('${escapeHtml(s.id)}')" class="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">Simpan Langkah</button>
+                    </div>
+                    <div class="space-y-1">
+                      ${sLinkedSteps.map((st) => `
+                        <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/70 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                          <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleM2Step('${escapeHtml(s.id)}', '${escapeHtml(st.id || st.stepId)}', this.checked)" class="w-3.5 h-3.5 accent-emerald-600 shrink-0" />
+                          <input type="text" value="${escapeHtml(st.label || '')}" oninput="renameM2Step('${escapeHtml(s.id)}', '${escapeHtml(st.id || st.stepId)}', this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-[11px] ${st.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}" />
+                          <button type="button" onclick="deleteM2Step('${escapeHtml(s.id)}', '${escapeHtml(st.id || st.stepId)}')" title="Hapus langkah" class="text-rose-500 hover:text-rose-700 font-bold text-[11px] px-1">✕</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="flex gap-1.5">
+                      <input type="text" id="m2-newstep-${escapeHtml(s.id)}" placeholder="Tambah langkah baru..." class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] outline-none" />
+                      <button type="button" onclick="addM2Step('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold shrink-0">+ Langkah</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="text-[11px] text-slate-400 italic py-1">Belum ada rincian di kategori ini.</div>'}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateM2ScopeField(idx, field, val) { m2ActiveOrder.scopes[idx][field] = val; markM2Dirty(); if (field === 'status') renderM2ScopesEditor(); }
+  function updateM2ScopeNote(idx, val) { const s = m2ActiveOrder.scopes[idx]; if (s.status === 'kendala') s.issueNote = val; else s.processNote = val; markM2Dirty(); }
+  function toggleM2ScopePaid(idx, checked) {
+    m2ActiveOrder.scopes[idx].isPaid = checked;
+    if (checked && !m2ActiveOrder.scopes[idx].paidAt) {
+      m2ActiveOrder.scopes[idx].paidAt = new Date().toISOString().slice(0, 10);
+    } else if (!checked) {
+      m2ActiveOrder.scopes[idx].paidAt = '';
+    }
+    markM2Dirty();
+    renderM2ScopesEditor();
+  }
+
+  function addScopeInM2Modal() {
+    const catEl = document.getElementById('m2-new-scope-cat');
+    const nameEl = document.getElementById('m2-new-scope-name');
+    const costEl = document.getElementById('m2-new-scope-cost');
+    const regEl = document.getElementById('m2-new-scope-regtype');
+    const sName = (nameEl && nameEl.value || '').trim();
+    if (!sName) return showToast('Tulis nama rincian pekerjaan terlebih dahulu.', 'error');
+    const sCat = (catEl && catEl.value) ? catEl.value : 'Umum';
+    const sCost = Number(costEl && costEl.value) || 0;
+    const sRegType = (regEl && regEl.value) ? regEl.value : 'NOTARIS';
+    const regLbl = sRegType === 'PPAT' ? 'PPAT (+ Rep PPAT)' : (sRegType === 'NOTARIS' ? 'NOTARIL (+ Rep Notaril)' : 'PERIZINAN');
+    askM2LoginPassword(
+      'Tambah Rincian Pekerjaan',
+      `Masukkan password masuk untuk menambahkan "${sName}" (${regLbl}) di kategori "${sCat}". Nomor register/repertorium otomatis dicek saat Review & Simpan.`,
+      () => {
+        m2ActiveOrder.scopes.push({
+          id: 'SC-' + Date.now(),
+          category: sCat,
+          name: sName,
+          aktaType: sName,
+          regType: sRegType,
+          regNumber: '',
+          regPeriod: '',
+          repertoriumNo: '',
+          cost: sCost,
+          status: 'belum',
+          isPaid: false,
+          paidAt: '',
+          processNote: '',
+          issueNote: ''
+        });
+        if (nameEl) nameEl.value = '';
+        if (costEl) costEl.value = '';
+        markM2Dirty();
+        renderM2ScopesEditor();
+        showToast(`Rincian "${sName}" (${regLbl}) ditambahkan. Klik Simpan Perubahan untuk review & simpan.`, 'success');
+      },
+      true
+    );
+  }
+
+  function renderM2NotaryDocs() {
+    const box = document.getElementById('m2-notary-docs-list');
+    if (!m2ActiveOrder.akadBroughtDocs) m2ActiveOrder.akadBroughtDocs = [];
+    const docs = m2ActiveOrder.akadBroughtDocs;
+    if (!docs.length) { box.innerHTML = '<div class="text-xs text-slate-400 italic py-4 text-center">Belum ada dokumen order (sinkron dengan Menu 3).</div>'; return; }
+    box.innerHTML = docs.map((d, idx) => {
+      const typeBadge = d.docType === 'pembaruan'
+        ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">Pembaruan</span>'
+        : d.docType === 'tambahan'
+          ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Tambahan</span>'
+          : '';
+      return `
+      <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-bold">${escapeHtml(d.name)}</span>
+          ${typeBadge}
+          ${d.refNumber ? `<span class="text-[10px] text-slate-500">(${escapeHtml(d.refNumber)})</span>` : ''}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select title="Bentuk Fisik" onchange="m2ActiveOrder.akadBroughtDocs[${idx}].fisikStatus=this.value; markM2Dirty();" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold">
+            <option value="asli" ${d.fisikStatus === 'asli' ? 'selected' : ''}>Asli di Notaris</option>
+            <option value="fotokopi" ${d.fisikStatus === 'fotokopi' ? 'selected' : ''}>Fotokopi Diterima</option>
+            <option value="belum" ${!d.fisikStatus || d.fisikStatus === 'belum' ? 'selected' : ''}>Belum Diserahkan</option>
+          </select>
+          <select title="Posisi Sirkulasi (Sinkron Menu 3)" onchange="m2ActiveOrder.akadBroughtDocs[${idx}].status=this.value; m2ActiveOrder.akadBroughtDocs[${idx}].updatedAt=new Date().toISOString().slice(0,10); markM2Dirty();" class="px-2.5 py-1 rounded-lg border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/40 font-semibold">
+            <option value="di_mitra" ${!d.status || d.status === 'di_mitra' ? 'selected' : ''}>Di Mitra / Bank</option>
+            <option value="di_kantor" ${d.status === 'di_kantor' ? 'selected' : ''}>Di Kantor Notaris</option>
+            <option value="diserahkan_konsumen" ${d.status === 'diserahkan_konsumen' ? 'selected' : ''}>Diserahkan ke Konsumen</option>
+            <option value="selesai" ${d.status === 'selesai' ? 'selected' : ''}>Selesai / Arsip</option>
+          </select>
+          <button type="button" onclick="removeNotaryDocM2(${idx});" class="px-2 py-1 text-rose-600 font-bold">Hapus</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function addNotaryDocInM2() {
+    const inp = document.getElementById('m2-new-doc-name');
+    const st = document.getElementById('m2-new-doc-status').value;
+    if (!inp.value.trim()) return;
+    if (!m2ActiveOrder.akadBroughtDocs) m2ActiveOrder.akadBroughtDocs = [];
+    const fisikMap = { asli_notaris: 'asli', diterima: 'fotokopi', belum: 'belum' };
+    const posMap = { asli_notaris: 'di_kantor', diterima: 'di_kantor', belum: 'di_mitra' };
+    m2ActiveOrder.akadBroughtDocs.push({
+      id: 'AD-' + Date.now(),
+      name: inp.value.trim(),
+      status: posMap[st] || 'di_mitra',
+      updatedAt: new Date().toISOString().slice(0, 10),
+      note: '',
+      fisikStatus: fisikMap[st] || 'belum',
+      docType: 'awal',
+      refNumber: ''
+    });
+    inp.value = ''; markM2Dirty(); renderM2NotaryDocs();
+  }
+
+  function fetchM2LogsLazy(force) {
+    if (!m2ActiveOrder || (!force && m2LogsLoadedFor === m2ActiveOrder.id)) return;
+    const box = document.getElementById('m2-logs-list');
+    box.innerHTML = '<div class="text-slate-400 italic py-4 text-center">Mengambil riwayat dari DB_LOGS...</div>';
+    google.script.run
+      .withSuccessHandler(function(logs) {
+        m2LogsLoadedFor = m2ActiveOrder.id;
+        if (!logs || !logs.length) { box.innerHTML = '<div class="text-slate-400 italic py-4 text-center">Belum ada riwayat log.</div>'; return; }
+        box.innerHTML = logs.map(l => `
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+            <div class="flex justify-between font-bold"><span>${escapeHtml(l.action)}</span><span class="text-slate-400">${escapeHtml(l.timestamp)}</span></div>
+            <div class="text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(l.note)} — <span class="italic">${escapeHtml(l.actor)}</span></div>
+          </div>
+        `).join('');
+      })
+      .withFailureHandler(err => { box.innerHTML = '<div class="text-rose-600 py-4 text-center">' + escapeHtml(err.message) + '</div>'; })
+      .getOrderActivityLogsGAS(window.DN_SESSION.token, m2ActiveOrder.id);
+  }
+
+  function attemptCloseOrderDetailModal() {
+    if (m2IsDirty) {
+      showAppConfirm('Perubahan Belum Disimpan', 'Ada perubahan yang belum disimpan. Yakin tutup tanpa menyimpan?', function() {
+        markM2Dirty(false);
+        closeModal('order-detail-modal');
+      }, { danger: true, confirmText: 'Ya, Tutup' });
+      return;
+    }
+    markM2Dirty(false);
+    closeModal('order-detail-modal');
+  }
+
+  function ensureM2StepsArr() {
+    if (!m2ActiveOrder) return [];
+    if (!m2ActiveOrder.notaryProgress) m2ActiveOrder.notaryProgress = { steps: [] };
+    if (!Array.isArray(m2ActiveOrder.notaryProgress.steps)) m2ActiveOrder.notaryProgress.steps = [];
+    return m2ActiveOrder.notaryProgress.steps;
+  }
+  function addM2Step(scopeId) {
+    const inp = document.getElementById('m2-newstep-' + scopeId);
+    const label = (inp ? inp.value : '').trim();
+    if (!label) return showToast('Tulis nama langkah dulu.', 'error');
+    const arr = ensureM2StepsArr();
+    arr.push({ id: 'TMP-' + Date.now() + '-' + Math.floor(Math.random()*999), stepId: 'TMP-' + Date.now(), label: label, done: false, scopeId: scopeId });
+    if (inp) inp.value = '';
+    renderM2ScopesEditor();
+  }
+  function toggleM2Step(scopeId, stepId, done) {
+    const st = ensureM2StepsArr().find(x => String(x.scopeId) === String(scopeId) && String(x.id || x.stepId) === String(stepId));
+    if (st) { st.done = !!done; renderM2ScopesEditor(); }
+  }
+  function renameM2Step(scopeId, stepId, val) {
+    const st = ensureM2StepsArr().find(x => String(x.scopeId) === String(scopeId) && String(x.id || x.stepId) === String(stepId));
+    if (st) st.label = val;
+  }
+  function deleteM2Step(scopeId, stepId) {
+    askM2LoginPassword('Hapus Langkah Progres', 'Masukkan password masuk untuk menghapus langkah progres ini.', () => {
+      const arr = ensureM2StepsArr();
+      const idx = arr.findIndex(x => String(x.scopeId) === String(scopeId) && String(x.id || x.stepId) === String(stepId));
+      if (idx >= 0) arr.splice(idx, 1);
+      renderM2ScopesEditor();
+      showToast('Langkah dihapus dari draft. Klik Simpan Langkah untuk menyimpan.', 'info');
+    }, true);
+  }
+  function saveM2ScopeSteps(scopeId) {
+    if (!m2ActiveOrder) return;
+    const stepsPayload = ensureM2StepsArr().filter(st => String(st.scopeId) === String(scopeId)).map(st => ({
+      stepId: String(st.id || st.stepId || '').startsWith('TMP-') ? '' : String(st.id || st.stepId || ''),
+      label: String(st.label || '').trim(),
+      done: !!st.done
+    })).filter(st => st.label);
+    showToast('Menyimpan langkah progres...', 'info');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast((res && res.message) || 'Langkah progres tersimpan.', 'success');
+        if (typeof loadMenu5Workspace === 'function') loadMenu5Workspace(true);
+        if (typeof loadInitialWorkspaceData === 'function') loadInitialWorkspaceData();
+      })
+      .withFailureHandler(function(err) { showToast((err && err.message) || 'Gagal menyimpan langkah.', 'error'); })
+      .saveScopeStepsBatchMenu5GAS(window.DN_SESSION.token, m2ActiveOrder.id, scopeId, stepsPayload);
+  }
+
+  function closeM2ReviewSaveModal() {
+    document.getElementById('m2-review-save-modal')?.classList.add('hidden');
+  }
+  function confirmM2ReviewSave() {
+    const pw = (document.getElementById('m2-review-pw-input')?.value || '');
+    if (!pw) return showToast('Password masuk wajib diisi untuk menyimpan.', 'error');
+    closeM2ReviewSaveModal();
+    executeSaveOrderDetailM2_(pw);
+  }
+  function renderM2ReviewRows(scopes, previewRegs) {
+    const tbody = document.getElementById('m2-review-tbody');
+    if (!tbody) return;
+    let pIdx = 0;
+    let total = 0;
+    tbody.innerHTML = (scopes || []).map(sc => {
+      total += Number(sc.cost) || 0;
+      const rType = sc.regType || '';
+      const rLbl = rType === 'NOTARIS' ? 'NOTARIL' : (rType || '-');
+      let regCell = '';
+      if (sc.regNumber) {
+        regCell = escapeHtml(rLbl + ' ' + formatRegNoDisplayM2(rType, sc.regNumber, sc.regPeriod) + (sc.repertoriumNo ? ' • Rep #' + sc.repertoriumNo : ''));
+      } else if (rType === 'PPAT' || rType === 'NOTARIS') {
+        const est = previewRegs && previewRegs[pIdx++];
+        regCell = est && est.label
+          ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 font-bold">${escapeHtml(est.label)}</span>`
+          : `<span class="text-indigo-600 italic">Otomatis saat disimpan</span>`;
+      } else {
+        regCell = '<span class="text-slate-400">Tanpa Register</span>';
+      }
+      return `<tr>
+        <td class="p-2 font-semibold">${escapeHtml(sc.category || 'Umum')}</td>
+        <td class="p-2 font-bold">${escapeHtml(sc.name || '-')}</td>
+        <td class="p-2">${escapeHtml(rLbl)}</td>
+        <td class="p-2">${regCell}</td>
+        <td class="p-2 text-right font-bold">${formatRupiah(sc.cost)}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">Tidak ada rincian pekerjaan.</td></tr>';
+    const meta = document.getElementById('m2-review-meta');
+    if (meta) {
+      meta.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong>${escapeHtml(document.getElementById('m2-edit-konsumen')?.value || m2ActiveOrder.konsumen || '-')}</strong> • ${escapeHtml(m2ActiveOrder.id)}</div><div class="font-extrabold text-emerald-700 dark:text-emerald-300">Total: ${formatRupiah(total)} (${(scopes || []).length} item)</div></div>`;
+    }
+  }
+
+  function saveOrderDetailM2() {
+    if (!m2ActiveOrder || !hasPermAction('canEdit')) return;
+    const scopes = m2ActiveOrder.scopes || [];
+    const unnumbered = scopes.filter(sc => !sc.regNumber && (sc.regType === 'PPAT' || sc.regType === 'NOTARIS'));
+    document.getElementById('m2-review-pw-input').value = '';
+    renderM2ReviewRows(scopes, []);
+    document.getElementById('m2-review-save-modal').classList.remove('hidden');
+    if (unnumbered.length > 0) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          const regs = (res && res[0] && Array.isArray(res[0].regs)) ? res[0].regs : [];
+          renderM2ReviewRows(scopes, regs);
+        })
+        .previewBulkRegisterNumbersGAS(window.DN_SESSION.token, [{ selectedScopes: unnumbered }]);
+    }
+    setTimeout(() => document.getElementById('m2-review-pw-input')?.focus(), 80);
+  }
+
+  function executeSaveOrderDetailM2_(confirmPassword) {
+    if (!m2ActiveOrder || !hasPermAction('canEdit')) return;
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('m2-btn-save-detail', 'Menyimpan...') : null;
+    const payload = {
+      orderId: m2ActiveOrder.id,
+      konsumen: document.getElementById('m2-edit-konsumen').value.trim(),
+      kategoriTipe: document.getElementById('m2-edit-tipe').value,
+      bankNama: (document.getElementById('m2-edit-tipe').value === 'Bank' ? document.getElementById('m2-edit-mitra').value.trim() : ''),
+      bankCabang: (document.getElementById('m2-edit-tipe').value === 'Bank' ? (document.getElementById('m2-edit-bank-cabang')?.value.trim() || '') : ''),
+      bankKacab: (document.getElementById('m2-edit-tipe').value === 'Bank' ? (document.getElementById('m2-edit-bank-kacab')?.value.trim() || '') : ''),
+      kategoriNama: (function() {
+        const t = document.getElementById('m2-edit-tipe').value;
+        const m = document.getElementById('m2-edit-mitra').value.trim();
+        const c = document.getElementById('m2-edit-bank-cabang')?.value.trim() || '';
+        return (t === 'Bank' && c && m.indexOf(c) === -1) ? (m + ' - ' + c) : m;
+      })(),
+      jenisAkta: ((m2ActiveOrder.scopes || []).map(x => x.aktaType || x.name).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || document.getElementById('m2-edit-akta').value.trim()),
+      noShgb: ((m2ActiveOrder.scopes || []).map(x => x.objekNote).filter(Boolean).join('; ') || document.getElementById('m2-edit-shgb').value.trim()),
+      tglAkad: document.getElementById('m2-edit-tgl-akad').value,
+      noAkad: document.getElementById('m2-edit-no-akad').value.trim(),
+      tglSelesai: document.getElementById('m2-edit-tgl-selesai').value,
+      tglAkta: document.getElementById('m2-edit-tgl-akta').value,
+      noAkta: document.getElementById('m2-edit-no-akta').value.trim(),
+      scopes: m2ActiveOrder.scopes || [],
+      akadBroughtDocs: m2ActiveOrder.akadBroughtDocs || [],
+      confirmPassword: confirmPassword,
+      logAction: 'Update Progres & Biaya (Menu 2)',
+      logNote: 'Data diperbarui melalui Pantau Progres (terkonfirmasi password masuk).'
+    };
+    google.script.run
+      .withSuccessHandler(function(res) { if (tank) window.dnFinishTankProgress(tank, 'Tersimpan!'); markM2Dirty(false); showToast(res.message, 'success'); closeModal('order-detail-modal'); loadInitialWorkspaceData(); })
+      .withFailureHandler(function(err) { if (tank) window.dnFinishTankProgress(tank, 'Gagal', true); showToast(err.message || 'Gagal menyimpan.', 'error'); })
+      .updateOrderDetailMenu2GAS(window.DN_SESSION.token, payload);
+  }
+
+  function openDeleteOrderModalM2() {
+    if (!m2ActiveOrder) return;
+    if (!hasPermAction('canDeletePermanent')) return showAppAlert('Akses Ditolak', 'Anda tidak memiliki izin hapus permanen order.', 'error');
+    const o = m2ActiveOrder;
+    const totalCost = (o.scopes || []).reduce((a, s) => a + (Number(s.cost) || 0), 0);
+    const actorName = window.DN_SESSION ? ((window.DN_SESSION.namaNotaris || window.DN_SESSION.username) + ' (' + (window.DN_SESSION.role || '-') + ')') : '-';
+
+    document.getElementById('m2-delete-summary-box').innerHTML = `
+      <div class="text-sm font-extrabold text-rose-900 dark:text-rose-200">${escapeHtml(o.konsumen || '-')}</div>
+      <div class="text-[11px] font-bold text-slate-700 dark:text-slate-300">${escapeHtml(o.kategoriTipe || 'Mitra')} — ${escapeHtml(o.kategoriNama || '-')} • ${escapeHtml(o.jenisAkta || '-')}</div>
+      <div class="text-[11px] text-slate-600 dark:text-slate-400">Order: <strong>${escapeHtml(o.id)}</strong> • Tgl Akad: ${escapeHtml(o.tglAkad || '-')}</div>
+      <div class="text-[11px] text-slate-600 dark:text-slate-400">Lingkup Pekerjaan: ${(o.scopes || []).length} item • Total Biaya: <strong>${formatRupiah(totalCost)}</strong></div>
+      <div class="text-[11px] text-rose-700 dark:text-rose-300 pt-1 border-t border-rose-200 dark:border-rose-800">Dihapus oleh: <strong>${escapeHtml(actorName)}</strong></div>
+    `;
+    document.getElementById('m2-delete-reason').value = '';
+    document.getElementById('m2-delete-order-modal').classList.remove('hidden');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function confirmDeleteOrderM2() {
+    if (!m2ActiveOrder || !hasPermAction('canDeletePermanent')) return;
+    const reason = (document.getElementById('m2-delete-reason')?.value || '').trim();
+    if (!reason) return showAppAlert('Alasan Wajib Diisi', 'Silakan ketik alasan penghapusan agar tercatat di Log Owner.', 'error');
+    askM2LoginPassword(
+      'Konfirmasi Hapus Permanen Order',
+      'Masukkan password masuk akun Anda untuk menghapus permanen order ini. Aksi dicatat di Log Owner.',
+      (pw) => executeDeleteOrderM2_(reason, pw),
+      false
+    );
+  }
+
+  function executeDeleteOrderM2_(reason, confirmPassword) {
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('m2-confirm-delete-btn', 'Menghapus...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'Terhapus!');
+        closeModal('m2-delete-order-modal');
+        markM2Dirty(false);
+        closeModal('order-detail-modal');
+        showToast(res.message, 'success');
+        loadInitialWorkspaceData();
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal', true);
+        showAppAlert('Gagal Menghapus', err.message || 'Gagal menghapus order.', 'error');
+      })
+      .deleteOrderMenu2GAS(window.DN_SESSION.token, m2ActiveOrder.id, reason, confirmPassword);
+  }
+
+  // LAPORAN PDF MENU 2 BERLOGO KANTOR NOTARIS/PPAT
+  let m2InvoiceFilterMode = 'all';
+
+  function renderM2InvoiceContent(o, filterMode) {
+    m2InvoiceFilterMode = filterMode || 'all';
+    const sheet = document.getElementById('printable-quotation-sheet');
+    const allScopes = o.scopes || [];
+    const totalAll = allScopes.reduce((a, s) => a + (Number(s.cost) || 0), 0);
+    const totalPaid = allScopes.filter(s => s.isPaid).reduce((a, s) => a + (Number(s.cost) || 0), 0);
+    const totalRemain = Math.max(0, totalAll - totalPaid);
+
+    const visibleScopes = filterMode === 'unpaid_only' ? allScopes.filter(s => !s.isPaid) : allScopes;
+    const grouped = {};
+    visibleScopes.forEach(s => {
+      const cat = (s.category || 'Umum').trim() || 'Umum';
+      if (!grouped[cat]) grouped[cat] = [];
+      grouped[cat].push(s);
+    });
+
+    let rowsHtml = '';
+    const bodyRowsPdf = [];
+    Object.keys(grouped).forEach(cat => {
+      const catSub = grouped[cat].reduce((a, x) => a + (Number(x.cost) || 0), 0);
+      rowsHtml += `<tr class="bg-blue-50/90 font-extrabold text-blue-900"><td colspan="2" class="p-2 border">${escapeHtml(cat)}</td><td class="p-2 border text-right">${formatRupiah(catSub)}</td></tr>`;
+      bodyRowsPdf.push([
+        { content: cat.toUpperCase(), colSpan: 2, styles: { fillColor: [239, 246, 255], textColor: [30, 58, 138], fontStyle: 'bold' } },
+        { content: formatRupiah(catSub), styles: { fillColor: [239, 246, 255], textColor: [30, 58, 138], fontStyle: 'bold', halign: 'right' } }
+      ]);
+
+      grouped[cat].forEach((s, idx) => {
+        const isStrike = filterMode === 'strike_paid' && s.isPaid;
+        const paidTxt = s.isPaid ? ('LUNAS' + (s.paidAt ? ' (' + s.paidAt + ')' : '')) : 'BELUM DIBAYAR';
+        const tdCls = isStrike ? 'line-through text-slate-400' : '';
+        rowsHtml += `
+          <tr>
+            <td class="p-2 pl-5 border ${tdCls}">${idx + 1}. ${escapeHtml(s.name)}</td>
+            <td class="p-2 border text-center font-bold ${s.isPaid ? 'text-emerald-700' : 'text-amber-700'} ${isStrike ? 'line-through opacity-60' : ''}">${escapeHtml(paidTxt)}</td>
+            <td class="p-2 border text-right font-semibold ${tdCls}">${formatRupiah(s.cost)}</td>
+          </tr>
+        `;
+        bodyRowsPdf.push([
+          { content: '   ' + (idx + 1) + '. ' + s.name, styles: isStrike ? { textColor: [148, 163, 184] } : {} },
+          { content: paidTxt, styles: { halign: 'center', textColor: s.isPaid ? [4, 120, 87] : [180, 83, 9] } },
+          { content: formatRupiah(s.cost), styles: { halign: 'right', textColor: isStrike ? [148, 163, 184] : [15, 23, 42] } }
+        ]);
+      });
+    });
+
+    const modeBadge = filterMode === 'strike_paid'
+      ? 'Mode: Coret Item Sudah Dibayar'
+      : filterMode === 'unpaid_only'
+        ? 'Mode: Hanya Sisa Belum Dibayar'
+        : 'Mode: Tampilkan Semua Rincian';
+
+    sheet.innerHTML = `
+      ${getNotarisPdfHeaderHtml('INVOICE / TAGIHAN BIAYA NOTARIS — ' + o.id)}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs mb-3">
+        <div><strong>Konsumen / Debitur:</strong> ${escapeHtml(o.konsumen)}</div>
+        <div><strong>Mitra (${escapeHtml(o.kategoriTipe || 'Mitra')}):</strong> ${escapeHtml(o.kategoriNama || '-')}</div>
+        <div><strong>Akta &amp; SHGB:</strong> ${escapeHtml(o.jenisAkta || '-')} • ${escapeHtml(o.noShgb || '-')}</div>
+        <div><strong>Tgl Akad / Pengaturan:</strong> ${escapeHtml(o.tglAkad || '-')} • <span class="text-blue-700 font-bold">${escapeHtml(modeBadge)}</span></div>
+      </div>
+      <table class="w-full text-xs border-collapse border border-slate-300">
+        <thead><tr class="bg-slate-900 text-white"><th class="p-2.5 border text-left">Kategori &amp; Rincian Pekerjaan</th><th class="p-2.5 border text-center">Status &amp; Tgl Bayar</th><th class="p-2.5 border text-right">Biaya</th></tr></thead>
+        <tbody>${rowsHtml || '<tr><td colspan="3" class="p-4 text-center text-slate-400 italic">Tidak ada item tagihan yang belum dibayar.</td></tr>'}</tbody>
+        <tfoot>
+          <tr class="font-bold bg-slate-50"><td colspan="2" class="p-2 border text-right">TOTAL BIAYA KESELURUHAN</td><td class="p-2 border text-right">${formatRupiah(totalAll)}</td></tr>
+          <tr class="font-bold text-emerald-700 bg-emerald-50/60"><td colspan="2" class="p-2 border text-right">SUDAH DIBAYAR</td><td class="p-2 border text-right">${formatRupiah(totalPaid)}</td></tr>
+          <tr class="bg-slate-900 text-amber-300 font-extrabold"><td colspan="2" class="p-2.5 border text-right">SISA TAGIHAN YANG HARUS DIBAYAR</td><td class="p-2.5 border text-right">${formatRupiah(totalRemain)}</td></tr>
+        </tfoot>
+      </table>
+    `;
+
+    window.DN_ACTIVE_PDF_FN = function() {
+      const { jsPDF } = window.jspdf;
+      const format = window.DN_PDF_CFG.paperSize === 'F4' ? [215, 330] : 'a4';
+      const doc = new jsPDF({ orientation: window.DN_PDF_CFG.orientation, unit: 'mm', format: format });
+      const startY = drawNotarisPdfHeader(doc, 'INVOICE / TAGIHAN BIAYA NOTARIS (' + o.id + ')');
+      doc.setFontSize(9.5);
+      doc.setFont(undefined, 'bold');
+      doc.text('Konsumen: ' + (o.konsumen || '-') + ' | Mitra: ' + (o.kategoriNama || '-'), 14, startY);
+      doc.setFont(undefined, 'normal');
+      doc.text('Akta: ' + (o.jenisAkta || '-') + ' | ' + modeBadge, 14, startY + 5);
+      doc.autoTable({
+        startY: startY + 9,
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
+        footStyles: { fillColor: [15, 23, 42], textColor: [252, 211, 77], fontStyle: 'bold' },
+        columnStyles: { 1: { halign: 'center' }, 2: { halign: 'right' } },
+        head: [['Kategori & Rincian Pekerjaan', 'Status & Tgl Bayar', 'Biaya']],
+        body: bodyRowsPdf,
+        foot: [
+          ['', 'TOTAL BIAYA', formatRupiah(totalAll)],
+          ['', 'SUDAH DIBAYAR', formatRupiah(totalPaid)],
+          ['', 'SISA TAGIHAN', formatRupiah(totalRemain)]
+        ],
+        didDrawCell: function(data) {
+          if (filterMode === 'strike_paid' && data.section === 'body' && data.row.raw && Array.isArray(data.row.raw)) {
+            const stText = String((data.row.raw[1] && data.row.raw[1].content) || '');
+            if (stText.indexOf('LUNAS') === 0) {
+              const y = data.cell.y + data.cell.height / 2;
+              doc.setDrawColor(148, 163, 184);
+              doc.setLineWidth(0.35);
+              doc.line(data.cell.x + 2, y, data.cell.x + data.cell.width - 2, y);
+            }
+          }
+        }
+      });
+      doc.save('Tagihan_' + o.id + '_' + (o.konsumen || 'Order').replace(/\s+/g, '_') + '.pdf');
+    };
+  }
+
+  function openMenu2PdfModal(mode, targetOrderId) {
+    if (!hasPermAction('canPrintPdf')) return showToast('Akun Anda tidak memiliki izin cetak PDF.', 'error');
+    const sheet = document.getElementById('printable-quotation-sheet');
+    const toolbar = document.getElementById('pdf-modal-toolbar');
+
+    if (mode === 'tagihan') {
+      const o = (window.DN_ORDERS || []).find(x => x.id === targetOrderId);
+      if (!o) return;
+      document.getElementById('pdf-preview-modal-title').textContent = 'Pratinjau PDF — Tagihan / Invoice (' + o.id + ')';
+      toolbar.classList.remove('hidden');
+      toolbar.innerHTML = `
+        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mr-1">Pengaturan Tagihan:</span>
+        <button type="button" onclick="renderM2InvoiceContent(m2ActiveOrder || (window.DN_ORDERS||[]).find(x=>x.id==='${escapeHtml(o.id)}'), 'all')" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Tampilkan Semua</button>
+        <button type="button" onclick="renderM2InvoiceContent(m2ActiveOrder || (window.DN_ORDERS||[]).find(x=>x.id==='${escapeHtml(o.id)}'), 'strike_paid')" class="px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">Coret yang Sudah Dibayar</button>
+        <button type="button" onclick="renderM2InvoiceContent(m2ActiveOrder || (window.DN_ORDERS||[]).find(x=>x.id==='${escapeHtml(o.id)}'), 'unpaid_only')" class="px-3 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-bold">Hanya yang Belum Dibayar</button>
+      `;
+      renderM2InvoiceContent(o, 'all');
+    } else {
+      toolbar.classList.add('hidden');
+      const list = getFilteredOrdersM2();
+      const title = mode === 'progres' ? 'LAPORAN PROGRES PEKERJAAN NOTARIS' : 'REKAPITULASI PEKERJAAN & BIAYA KANTOR';
+      document.getElementById('pdf-preview-modal-title').textContent = 'Pratinjau PDF — ' + title;
+      sheet.innerHTML = `
+        ${getNotarisPdfHeaderHtml(title + ' (' + list.length + ' Order)')}
+        <table class="w-full text-[11px] border-collapse border border-slate-300">
+          <thead><tr class="bg-slate-900 text-white"><th class="p-2 border text-left">Konsumen &amp; Mitra</th><th class="p-2 border text-left">Akta &amp; Tgl Akad</th><th class="p-2 border text-left">Progres Pekerjaan</th><th class="p-2 border text-right">Total / Sisa</th></tr></thead>
+          <tbody>${list.map(o => {
+            const tot = (o.scopes || []).reduce((a, s) => a + (Number(s.cost) || 0), 0);
+            const pd = (o.scopes || []).filter(s => s.isPaid).reduce((a, s) => a + (Number(s.cost) || 0), 0);
+            const sc = (o.scopes || []).map(s => escapeHtml(s.name) + ' [' + (s.status || 'belum') + (s.status === 'kendala' && s.issueNote ? ': ' + escapeHtml(s.issueNote) : '') + ']').join('<br/>');
+            return `<tr><td class="p-2 border align-top"><strong>${escapeHtml(o.konsumen)}</strong><br/><span class="text-[10px] text-slate-500">${escapeHtml(o.kategoriTipe || 'Mitra')} — ${escapeHtml(o.kategoriNama || '-')} (${escapeHtml(o.id)})</span></td><td class="p-2 border align-top">${escapeHtml(o.jenisAkta || '-')}<br/><span class="text-[10px] text-slate-500">${escapeHtml(o.tglAkad || '-')}</span></td><td class="p-2 border align-top">${sc || '-'}</td><td class="p-2 border align-top text-right font-bold">${formatRupiah(tot)}<br/><span class="text-[10px] text-amber-700">Sisa: ${formatRupiah(Math.max(0, tot - pd))}</span></td></tr>`;
+          }).join('')}</tbody>
+        </table>
+      `;
+      window.DN_ACTIVE_PDF_FN = function() {
+        const { jsPDF } = window.jspdf;
+        const format = window.DN_PDF_CFG.paperSize === 'F4' ? [215, 330] : 'a4';
+        const doc = new jsPDF({ orientation: window.DN_PDF_CFG.orientation, unit: 'mm', format: format });
+        const startY = drawNotarisPdfHeader(doc, title);
+        doc.autoTable({
+          startY: startY,
+          headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
+          styles: { fontSize: 8, cellPadding: 2.5 },
+          head: [['Konsumen & Mitra', 'Akta & Tgl Akad', 'Progres Pekerjaan', 'Total / Sisa']],
+          body: list.map(o => {
+            const tot = (o.scopes || []).reduce((a, s) => a + (Number(s.cost) || 0), 0);
+            const pd = (o.scopes || []).filter(s => s.isPaid).reduce((a, s) => a + (Number(s.cost) || 0), 0);
+            return [
+              (o.konsumen || '-') + '\n' + (o.kategoriTipe || 'Mitra') + ' — ' + (o.kategoriNama || '-') + ' (' + o.id + ')',
+              (o.jenisAkta || '-') + '\nAkad: ' + (o.tglAkad || '-'),
+              (o.scopes || []).map(s => '• ' + s.name + ' [' + (s.status || 'belum') + (s.status === 'kendala' && s.issueNote ? ': ' + s.issueNote : '') + ']').join('\n'),
+              formatRupiah(tot) + '\nSisa: ' + formatRupiah(Math.max(0, tot - pd))
+            ];
+          })
+        });
+        doc.save('Laporan_Menu2_' + mode + '.pdf');
+      };
+    }
+    document.getElementById('quotation-modal').classList.remove('hidden');
+  }
+
+  function toggleM2GroupOpen(gid) {
+    if (!window._openM2Groups) window._openM2Groups = {};
+    window._openM2Groups[gid] = !window._openM2Groups[gid];
+    renderMenu2();
+  }
+
+  function splitOrdersGroupM2(orderIds, label) {
+    showAppConfirm(
+      'Pisahkan dari Folder Grup?',
+      'Keluarkan ' + label + ' dari folder grup menjadi order mandiri? Folder penyimpanan konsumen juga akan dipindahkan keluar dari folder grup.',
+      function() {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            showToast(res.message || 'Berhasil dipisahkan dari grup.', 'success');
+            loadInitialWorkspaceData();
+          })
+          .withFailureHandler(function(err) {
+            showAppAlert('Gagal Memisahkan', (err && err.message) || 'Terjadi kesalahan.', 'error');
+          })
+          .splitOrdersFromGroupMenu2GAS(window.DN_SESSION.token, orderIds);
+      },
+      { confirmText: 'Ya, Pisahkan' }
+    );
+  }
+
+  function openMoveOrderToGroupModalM2(orderId) {
+    const o = (window.DN_ORDERS || []).find(x => x.id === orderId);
+    if (!o) return;
+    document.getElementById('m2-mg-order-id').value = o.id;
+    document.getElementById('m2-mg-subtitle').textContent = o.id + ' • ' + o.konsumen;
+
+    const grpMap = {};
+    (window.DN_ORDERS || []).forEach(x => {
+      if (x.groupId) grpMap[x.groupId] = x.groupName || ('Grup ' + x.groupId);
+    });
+    const exOrigin = String(o.groupNote || '').startsWith('Ex-') ? String(o.groupNote).slice(3).trim() : '';
+    const sel = document.getElementById('m2-mg-group-select');
+    const opts = Object.keys(grpMap).map(gid => {
+      const selected = (exOrigin && grpMap[gid] === exOrigin) ? 'selected' : '';
+      return `<option value="${escapeHtml(gid)}" data-name="${escapeHtml(grpMap[gid])}" ${selected}>${escapeHtml(grpMap[gid])} (${escapeHtml(gid)})</option>`;
+    });
+    opts.push(`<option value="__NEW__">+ Buat Grup Baru...</option>`);
+    sel.innerHTML = opts.join('');
+    document.getElementById('m2-mg-new-name').value = exOrigin || '';
+    if (!Object.keys(grpMap).length) sel.value = '__NEW__';
+    toggleM2MoveGroupNewInput_();
+    document.getElementById('m2-move-group-modal').classList.remove('hidden');
+  }
+
+  function toggleM2MoveGroupNewInput_() {
+    const val = document.getElementById('m2-mg-group-select')?.value;
+    document.getElementById('m2-mg-new-name-wrap')?.classList.toggle('hidden', val !== '__NEW__');
+  }
+
+  function confirmMoveOrderToGroupM2() {
+    const oid = document.getElementById('m2-mg-order-id').value;
+    const sel = document.getElementById('m2-mg-group-select');
+    const isNew = sel.value === '__NEW__';
+    const targetGroup = isNew
+      ? { groupId: '', groupName: (document.getElementById('m2-mg-new-name').value || '').trim() }
+      : { groupId: sel.value, groupName: sel.options[sel.selectedIndex]?.dataset?.name || '' };
+    if (isNew && !targetGroup.groupName) return showToast('Isi nama grup baru terlebih dahulu.', 'error');
+
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('m2-mg-confirm-btn', 'Memindahkan...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'Selesai!');
+        closeModal('m2-move-group-modal');
+        showToast(res.message || 'Order masuk ke grup.', 'success');
+        if (!window._openM2Groups) window._openM2Groups = {};
+        if (res.groupId) window._openM2Groups[res.groupId] = true;
+        loadInitialWorkspaceData();
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal', true);
+        showAppAlert('Gagal Gabung Grup', (err && err.message) || 'Terjadi kesalahan.', 'error');
+      })
+      .moveOrdersToGroupMenu2GAS(window.DN_SESSION.token, [oid], targetGroup);
+  }
+</script>

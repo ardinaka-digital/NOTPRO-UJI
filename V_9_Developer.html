@@ -1,0 +1,1741 @@
+<!-- =====================================================================
+     FILE 5 (TAHAP 1) : V_9_Developer.html
+     FUNGSI           : Dashboard Kontrol Developer (Masa Aktif & Kuota)
+     ===================================================================== -->
+<div id="developer-screen" class="hidden min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header Developer -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase">Developer Mode</span>
+          <span id="dev-active-username" class="px-2.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-amber-300 text-[11px] font-bold">User: -</span>
+          <span id="dev-active-email" class="px-2.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-emerald-300 text-[11px] font-bold">Email: Ardinaka Digital</span>
+        </div>
+        <h2 class="text-lg font-extrabold text-white mt-1.5">Kontrol Masa Aktif, Akun &amp; Penyimpanan Notaris</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Pantau sisa masa aktif, pemakaian penyimpanan cloud (MB/GB), akun karyawan, serta hapus permanen.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="cycleColorTheme()" title="Ganti Tema Warna (Gold / Hangat / Sejuk)"
+          class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-gold-500/30 text-gold-300 text-xs font-extrabold rounded-xl transition flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <span class="dn-color-theme-label">Gold</span>
+        </button>
+        <button type="button" onclick="openDevDummyModal()"
+          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl transition">
+          + Akun Dummy (20 Data)
+        </button>
+        <button type="button" onclick="openDevPasswordModal()"
+          class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-xl transition">
+          Update User &amp; Password Dev
+        </button>
+        <button type="button" onclick="loadDeveloperDashboard(true)"
+          class="px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition">
+          Refresh Data
+        </button>
+        <button type="button" onclick="logoutDeveloper()"
+          class="px-4 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-bold rounded-xl transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Switcher Developer -->
+    <div class="flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 rounded-2xl p-2">
+      <button type="button" id="dev-tab-btn-tenants" onclick="switchDevTab('tenants')"
+        class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition">
+        Daftar Kantor &amp; Akun
+      </button>
+      <button type="button" id="dev-tab-btn-control" onclick="switchDevTab('control')"
+        class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition flex items-center gap-2">
+        <span>Kontrol Masa Aktif, Pembayaran &amp; Notifikasi</span>
+        <span id="dev-pending-req-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+      </button>
+    </div>
+
+    <div id="dev-tab-tenants" class="space-y-6">
+    <div id="dev-incomplete-alert" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 text-xs text-amber-200 flex items-start gap-3">
+      <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold uppercase shrink-0">Perhatian Data</span>
+      <div id="dev-incomplete-alert-text" class="leading-relaxed"></div>
+    </div>
+    <!-- KPI Ringkas Developer -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs text-slate-400 font-semibold">Total Kantor Notaris Terdaftar</div>
+        <div id="dev-total-tenants" class="text-2xl font-extrabold text-white mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs text-slate-400 font-semibold">Total Penyimpanan Cloud Terpakai (Semua Notaris)</div>
+          <div id="dev-total-storage" class="text-2xl font-extrabold text-amber-300 mt-1">0 MB</div>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl text-[11px] font-extrabold">
+          <button type="button" id="dev-unit-KB" onclick="setDevStorageUnit('KB')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">KB</button>
+          <button type="button" id="dev-unit-MB" onclick="setDevStorageUnit('MB')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 transition">MB</button>
+          <button type="button" id="dev-unit-GB" onclick="setDevStorageUnit('GB')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">GB</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Kontrol Notaris -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-800 text-slate-300 uppercase tracking-wider text-[11px]">
+              <th class="py-3.5 px-4">ID &amp; Nama Notaris</th>
+              <th class="py-3.5 px-4">Masa Aktif &amp; Sisa Hari</th>
+              <th class="py-3.5 px-4">Memori Terpakai / Batas</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 px-4 text-right">Atur Kontrol</th>
+            </tr>
+          </thead>
+          <tbody id="dev-tenants-tbody" class="divide-y divide-slate-800">
+            <tr><td colspan="5" class="py-8 text-center text-slate-400">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div><!-- end dev-tab-tenants -->
+
+    <!-- TAB 2: Kontrol Masa Aktif, Pembayaran & Notifikasi -->
+    <div id="dev-tab-control" class="hidden space-y-6">
+      <!-- Pengaturan Kontak, QRIS & Ambang Notifikasi -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2.5">Kontak Developer &amp; Notifikasi Otomatis</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Email Kontak Pemeliharaan</label>
+              <input type="email" id="dev-cfg-email" placeholder="ardinaka.digital@gmail.com" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">No. WhatsApp Developer</label>
+              <input type="text" id="dev-cfg-wa" placeholder="0812xxxxxxxx" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Rentang Muncul Notif Jatuh Tempo (H- berapa)</label>
+              <input type="number" id="dev-cfg-warn-days" min="0" max="90" value="10" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+              <p class="text-[10px] text-slate-400 mt-1">Misal 10 = muncul dari H-10 sampai H-0 sebelum jatuh tempo.</p>
+            </div>
+            <div class="flex flex-col justify-end">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer font-semibold text-slate-200">
+                <input type="checkbox" id="dev-cfg-warn-daily" checked class="w-4 h-4 mt-0.5 accent-amber-400 shrink-0" />
+                <span>
+                  <span class="block text-xs font-bold text-white">Jeda 1 Hari Setelah Disilang</span>
+                  <span class="block text-[10px] text-slate-400 font-normal">Jika tidak dicentang, notifikasi muncul lagi setiap kali login.</span>
+                </span>
+              </label>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-300 mb-1">Ambang Sisa Kuota Cloud / Drive untuk Peringatan (%)</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="dev-cfg-quota-preset" onchange="onDevCfgQuotaPreset(this.value)" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold outline-none">
+                  <option value="10">Sisa &le; 10% (Terpakai &ge; 90%)</option>
+                  <option value="5">Sisa &le; 5% (Terpakai &ge; 95%)</option>
+                  <option value="15">Sisa &le; 15% (Terpakai &ge; 85%)</option>
+                  <option value="20">Sisa &le; 20% (Terpakai &ge; 80%)</option>
+                  <option value="CUSTOM">Custom (%)</option>
+                </select>
+                <input type="number" id="dev-cfg-quota-pct" min="1" max="50" value="10" class="w-24 px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold outline-none" />
+                <span class="text-slate-400 text-[11px]">% sisa kuota</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2.5">Pengaturan Gambar QRIS Pembayaran</h3>
+          <div class="flex flex-col sm:flex-row items-start gap-4">
+            <div class="w-40 h-40 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+              <img id="dev-cfg-qris-preview" src="" alt="Preview QRIS" class="hidden w-full h-full object-contain bg-white p-1" />
+              <span id="dev-cfg-qris-empty" class="text-[11px] text-slate-500 text-center px-3">Belum ada gambar QRIS</span>
+            </div>
+            <div class="space-y-2.5 text-xs flex-1">
+              <label class="block font-bold text-slate-300">Upload Gambar QRIS (PNG/JPG)</label>
+              <input type="file" id="dev-cfg-qris-file" accept="image/*" onchange="onDevQrisFileChange(this)"
+                class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400" />
+              <p class="text-[11px] text-slate-400">QRIS ini akan muncul otomatis di modal Perpanjangan Pemeliharaan milik Owner saat masa aktif habis.</p>
+              <button type="button" onclick="removeDevQrisImage()"
+                class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 font-bold text-[11px] transition">
+                Hapus Gambar QRIS
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rekening Bank & Paket Biaya Perpanjangan -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h3 class="text-sm font-extrabold text-white">Daftar Rekening Bank</h3>
+            <button type="button" onclick="addDevBankRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">+ Tambah Bank</button>
+          </div>
+          <div id="dev-cfg-banks-list" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h3 class="text-sm font-extrabold text-white">Paket &amp; Biaya Pemeliharaan per Periode</h3>
+            <button type="button" onclick="addDevPkgRow()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">+ Tambah Paket</button>
+          </div>
+          <div id="dev-cfg-pkgs-list" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" id="dev-cfg-save-btn" onclick="saveMaintenanceSettingsDev()"
+          class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-xl shadow-lg transition">
+          Simpan Pengaturan Masa Aktif, Pembayaran &amp; Notifikasi
+        </button>
+      </div>
+
+      <!-- Antrean Konfirmasi Perpanjangan Pemeliharaan -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Pengajuan &amp; Bukti Perpanjangan Pemeliharaan</h3>
+            <p class="text-[11px] text-slate-400">ACC akan otomatis memperpanjang tanggal masa aktif kantor sesuai durasi paket yang dipilih.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-800 text-slate-300 uppercase tracking-wider text-[11px]">
+                <th class="py-3 px-4">Waktu</th>
+                <th class="py-3 px-4">Kantor &amp; Pemohon</th>
+                <th class="py-3 px-4">Paket &amp; Transfer</th>
+                <th class="py-3 px-4">Bukti &amp; Catatan</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dev-maint-req-tbody" class="divide-y divide-slate-800">
+              <tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada pengajuan perpanjangan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pembuat & Pengirim Kuitansi Pembayaran Otomatis (JPG) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Cetak &amp; Kirim Kuitansi Pembayaran Otomatis (JPG)</h3>
+            <p class="text-[11px] text-slate-400">Buat kuitansi resmi berstempel LUNAS dalam format JPG dan kirim langsung ke email kantor Notaris (juga otomatis dikirim saat ACC perpanjangan).</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+          <div class="lg:col-span-6 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Pilih Kantor Notaris</label>
+                <select id="dev-kwt-tenant" onchange="onDevKwtTenantChange()" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"></select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Email Tujuan Kuitansi *</label>
+                <input type="email" id="dev-kwt-email" placeholder="email.notaris@gmail.com" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Nominal Pembayaran (Rp) *</label>
+                <input type="number" id="dev-kwt-nominal" min="0" value="150000" oninput="previewDevReceiptJpg()" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-300 mb-1">Metode Pembayaran</label>
+                <input type="text" id="dev-kwt-method" value="QRIS / Transfer Bank" oninput="previewDevReceiptJpg()" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Keterangan Pembayaran (Bebas Diisi Developer) *</label>
+              <input type="text" id="dev-kwt-desc" value="Perpanjangan Pemeliharaan Sistem DN Smart" oninput="previewDevReceiptJpg()" placeholder="Misal: Perpanjangan 3 Bulan / Upgrade Kuota 10 GB" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="previewDevReceiptJpg()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Refresh Preview JPG</button>
+              <button type="button" onclick="downloadDevReceiptJpg()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">Download JPG</button>
+              <button type="button" onclick="shareDevReceiptToWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">Bagikan WA (JPG)</button>
+              <button type="button" id="dev-kwt-send-btn" onclick="sendManualReceiptDev()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-lg">Kirim Kuitansi JPG ke Email</button>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col items-center justify-center">
+            <img id="dev-kwt-preview-img" src="" alt="Preview Kuitansi JPG" class="w-full max-h-64 object-contain rounded-lg border border-slate-700 bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Akun yang Membaca / Menutup (Silang) Notifikasi -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-800">
+          <h3 class="text-sm font-extrabold text-white">Log Akun Pembaca / Penutup Notifikasi (&times;)</h3>
+          <p class="text-[11px] text-slate-400">Mencatat akun Owner/Staf yang membaca &amp; menyilang notifikasi jatuh tempo atau kuota cloud.</p>
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-800 text-slate-300 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="py-3 px-4">Waktu</th>
+                <th class="py-3 px-4">Kantor</th>
+                <th class="py-3 px-4">User &amp; Role</th>
+                <th class="py-3 px-4">Jenis Notifikasi</th>
+                <th class="py-3 px-4">Detail Pesan</th>
+              </tr>
+            </thead>
+            <tbody id="dev-ack-logs-tbody" class="divide-y divide-slate-800">
+              <tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada log notifikasi.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Riwayat Pengiriman Email & Lampiran Kuitansi -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Riwayat Pengiriman Email &amp; Lampiran Kuitansi</h3>
+            <p class="text-[11px] text-slate-400">Lacak seluruh email keluar (kuitansi JPG, aktivasi, reset sandi, status perpanjangan) beserta review &amp; download lampiran.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <input type="text" id="dev-eml-search" oninput="renderDevEmailLogsTable()" placeholder="Cari email, subjek, tipe..."
+              class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+            <select id="dev-eml-filter" onchange="renderDevEmailLogsTable()" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+              <option value="ALL">Semua Status Email</option>
+              <option value="TERKIRIM">Terkirim</option>
+              <option value="GAGAL">Gagal</option>
+              <option value="NO_EMAIL">Email Kosong (NO_EMAIL)</option>
+              <option value="WITH_ATT">Ada Lampiran (Kuitansi JPG)</option>
+            </select>
+            <input type="date" id="dev-eml-date-from" onchange="renderDevEmailLogsTable()" title="Dari Tanggal"
+              class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+            <input type="date" id="dev-eml-date-to" onchange="renderDevEmailLogsTable()" title="Sampai Tanggal"
+              class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-800 text-slate-300 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="py-3 px-4">Waktu</th>
+                <th class="py-3 px-4">Email Tujuan</th>
+                <th class="py-3 px-4">Subjek &amp; Tipe</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Lampiran</th>
+              </tr>
+            </thead>
+            <tbody id="dev-email-logs-tbody" class="divide-y divide-slate-800">
+              <tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada riwayat email.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- end dev-tab-control -->
+
+  </div>
+</div>
+
+<!-- Modal Detail & Update Profil Kantor Notaris -->
+<div id="dev-tenant-detail-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl text-xs">
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+      <div>
+        <h3 class="text-base font-extrabold text-white">Detail &amp; Profil Akun Kantor</h3>
+        <p id="dev-td-subtitle" class="text-[11px] text-slate-400 mt-0.5">-</p>
+      </div>
+      <button type="button" onclick="document.getElementById('dev-tenant-detail-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">&times;</button>
+    </div>
+    <div class="p-5 overflow-y-auto flex-1 min-h-0 space-y-4">
+      <input type="hidden" id="dev-td-id" />
+      <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-950 border border-slate-800">
+        <div class="w-16 h-16 rounded-xl bg-white border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+          <img id="dev-td-logo-img" src="" alt="Logo Kantor" class="hidden w-full h-full object-contain p-1" />
+          <span id="dev-td-logo-empty" class="text-[10px] text-slate-500 text-center px-1">Tanpa Logo</span>
+        </div>
+        <div class="space-y-1">
+          <div class="text-slate-400">Username Login: <strong id="dev-td-username" class="text-amber-300">-</strong></div>
+          <div class="text-slate-400">Status &amp; Masa Aktif: <strong id="dev-td-status" class="text-emerald-300">-</strong></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Nama Kantor *</label>
+          <input type="text" id="dev-td-nama" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">No. WhatsApp</label>
+          <input type="text" id="dev-td-wa" placeholder="0812..." class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Nama Lengkap Notaris &amp; PPAT</label>
+        <input type="text" id="dev-td-ppat" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Email Resmi Kantor (Untuk Kuitansi &amp; Notifikasi)</label>
+        <input type="email" id="dev-td-email" placeholder="email.notaris@gmail.com" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Alamat Lengkap Kantor</label>
+        <textarea id="dev-td-alamat" rows="2" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"></textarea>
+      </div>
+      <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer font-semibold text-slate-200">
+        <input type="checkbox" id="dev-td-send-email" class="w-4 h-4 accent-amber-400" />
+        <span>Kirim notifikasi pembaruan profil ke email kantor</span>
+      </label>
+    </div>
+    <div class="px-5 py-3 border-t border-slate-800 flex justify-end gap-2 shrink-0">
+      <button type="button" onclick="document.getElementById('dev-tenant-detail-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold">Tutup</button>
+      <button type="button" id="dev-td-save-btn" onclick="saveDevTenantProfile()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">Simpan Profil</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Preview & Download Lampiran Email -->
+<div id="dev-att-preview-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl text-xs">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 id="dev-att-title" class="text-sm font-extrabold text-white truncate">Preview Lampiran</h3>
+      <button type="button" onclick="document.getElementById('dev-att-preview-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">&times;</button>
+    </div>
+    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-center min-h-[220px]">
+      <img id="dev-att-img" src="" alt="Preview Lampiran" class="max-h-[60vh] object-contain rounded-lg bg-white" />
+    </div>
+    <div class="flex justify-end gap-2">
+      <a id="dev-att-drive-link" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800 text-blue-300 font-bold">Buka di Cloud</a>
+      <button type="button" id="dev-att-dl-btn" onclick="triggerDevAttDownload()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">Download JPG</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Proses Aksi Pengajuan Perpanjangan -->
+<div id="dev-maint-action-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl text-xs">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <h3 class="text-base font-extrabold text-white">Proses Pengajuan Perpanjangan</h3>
+        <p id="dev-ma-subtitle" class="text-[11px] text-slate-400 mt-0.5">-</p>
+      </div>
+      <button type="button" onclick="document.getElementById('dev-maint-action-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">&times;</button>
+    </div>
+    <input type="hidden" id="dev-ma-reqid" />
+    <div id="dev-ma-summary" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 space-y-1"></div>
+    <div>
+      <label class="block font-bold text-slate-300 mb-1">Catatan / Keterangan Developer (Dikirim ke Email &amp; Notifikasi Aplikasi)</label>
+      <textarea id="dev-ma-note" rows="3" placeholder="Contoh: Pembayaran sesuai, terima kasih / Nominal kurang Rp 50.000, mohon konfirmasi / Bukti transfer tidak terbaca..."
+        class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"></textarea>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2 pt-2">
+      <button type="button" id="dev-ma-btn-reject" onclick="submitDevMaintAction('REJECT')"
+        class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold">Tolak</button>
+      <button type="button" id="dev-ma-btn-pending" onclick="submitDevMaintAction('PENDING_NEGO')"
+        class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">Pending / Negosiasi</button>
+      <button type="button" id="dev-ma-btn-approve" onclick="submitDevMaintAction('APPROVE')"
+        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-lg">ACC, Perpanjang &amp; Kirim Kuitansi JPG</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Update User & Password Developer -->
+<div id="dev-password-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <h3 class="text-base font-extrabold text-white">Update User &amp; Password Developer</h3>
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Username Developer Baru *</label>
+        <input type="text" id="dev-pwd-username" placeholder="Username Developer" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Password Lama Developer (Wajib Verifikasi) *</label>
+        <input type="password" id="dev-pwd-old" placeholder="Masukkan sandi saat ini" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Password Baru <span class="text-slate-400 font-normal">(Opsional)</span></label>
+          <input type="password" id="dev-pwd-new" minlength="6" placeholder="Min. 6 karakter" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Ulangi Password Baru</label>
+          <input type="password" id="dev-pwd-confirm" minlength="6" placeholder="Ketik ulang" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Email Utama Developer (Ardinaka Digital)</label>
+        <input type="email" id="dev-pwd-email" placeholder="ardinaka.digital@gmail.com" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Email Tambahan (Opsional, pisah koma)</label>
+        <input type="text" id="dev-pwd-extra-emails" placeholder="email1@gmail.com, email2@gmail.com" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer font-semibold text-slate-200">
+        <input type="checkbox" id="dev-pwd-send-email" checked class="w-4 h-4 accent-amber-400" />
+        <span>Kirim notifikasi perubahan ke email</span>
+      </label>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="document.getElementById('dev-password-modal').classList.add('hidden')"
+        class="px-4 py-2 bg-slate-800 text-slate-300 text-xs font-bold rounded-xl">Batal</button>
+      <button type="button" id="dev-pwd-save-btn" onclick="saveDeveloperPassword()"
+        class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-xl">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Review Besar Hapus Full Permanen (Sandi 847847) -->
+<div id="dev-perm-delete-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-slate-900 border-2 border-rose-600 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+    <div class="text-center space-y-2 border-b border-slate-800 pb-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-600/20 border border-rose-500/40 text-rose-400 flex items-center justify-center text-2xl font-extrabold">!</div>
+      <h3 class="text-lg sm:text-xl font-extrabold text-rose-400 uppercase tracking-wide">APAKAH ANDA AKAN MENGHAPUS AKUN INI?</h3>
+      <p class="text-xs text-slate-300">Tindakan ini bersifat <strong class="text-white">FULL PERMANEN</strong> (tidak masuk folder Sampah dan tidak dapat dikembalikan).</p>
+    </div>
+    <div id="dev-del-review-box" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 space-y-1.5"></div>
+    <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-center space-y-2">
+      <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Sandi Keamanan Hapus Permanen</div>
+      <div class="text-2xl font-extrabold tracking-[0.25em] text-amber-400 select-all">847847</div>
+      <input type="text" id="dev-del-pin" placeholder="Ketik sandi 847847 untuk konfirmasi..." class="w-full px-3 py-2.5 bg-slate-900 border border-amber-500/50 rounded-xl text-center text-sm font-extrabold text-white tracking-widest outline-none" />
+    </div>
+    <input type="hidden" id="dev-del-type" />
+    <input type="hidden" id="dev-del-id" />
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="document.getElementById('dev-perm-delete-modal').classList.add('hidden')"
+        class="px-4 py-2.5 bg-slate-800 text-slate-200 text-xs font-bold rounded-xl">Batal</button>
+      <button type="button" id="dev-del-confirm-btn" onclick="executeDevPermanentDelete()"
+        class="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold rounded-xl shadow-lg">Hapus Full Permanen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Reset Password Notaris oleh Developer -->
+<div id="dev-notaris-pwd-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <h3 id="dev-npwd-title" class="text-base font-extrabold text-white">Ganti Password Notaris</h3>
+    <input type="hidden" id="dev-npwd-id" />
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Password Baru (Min. 6 karakter) *</label>
+        <input type="password" id="dev-npwd-new" minlength="6" placeholder="Min. 6 karakter" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer font-semibold text-slate-200">
+        <input type="checkbox" id="dev-npwd-send-email" checked class="w-4 h-4 accent-emerald-500" />
+        <span>Kirim notifikasi password baru ke email kantor</span>
+      </label>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="document.getElementById('dev-notaris-pwd-modal').classList.add('hidden')"
+        class="px-4 py-2 bg-slate-800 text-slate-300 text-xs font-bold rounded-xl">Batal</button>
+      <button type="button" id="dev-npwd-save-btn" onclick="saveNotarisPasswordByDev()"
+        class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Buat Akun Dummy Real + 20 Data Customer -->
+<div id="dev-dummy-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+      <div>
+        <h3 class="text-base font-extrabold text-white">Buat Akun Dummy Real + Data Customer</h3>
+        <p class="text-[11px] text-slate-400">Otomatis membuat folder Drive, 3 database terpisah, akun staf, &amp; data order beragam.</p>
+      </div>
+      <button type="button" onclick="document.getElementById('dev-dummy-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">&times;</button>
+    </div>
+    <form onsubmit="submitDevCreateDummy(event)" class="p-5 overflow-y-auto flex-1 min-h-0 space-y-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Username Owner *</label>
+          <input type="text" id="dev-dum-username" required placeholder="Contoh: demo.batam" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Kata Sandi (Min. 6) *</label>
+          <input type="text" id="dev-dum-password" required minlength="6" value="demo1234" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Nama Akun / Kantor *</label>
+          <input type="text" id="dev-dum-nama" required placeholder="Kantor Notaris Demo Batam" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Nama Notaris &amp; PPAT (Kop PDF) *</label>
+          <input type="text" id="dev-dum-ppat" required placeholder="Dr. Demo, S.H., M.Kn." class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Nama Pegawai (Opsional / Default)</label>
+          <input type="text" id="dev-dum-pegawai" placeholder="Default: Staf Admin Demo" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">No. WA Kantor (Opsional)</label>
+          <input type="text" id="dev-dum-wa" placeholder="Default otomatis" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Email Kantor (Opsional)</label>
+        <input type="email" id="dev-dum-email" placeholder="Default: username@dnsmart.local" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div>
+          <label class="block font-bold text-amber-300 mb-1">Maks. Akun Karyawan</label>
+          <input type="number" id="dev-dum-maxstaff" min="1" max="100" value="5" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-emerald-300 mb-1">Jumlah Customer Dummy</label>
+          <input type="number" id="dev-dum-count" min="1" max="30" value="20" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold outline-none" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+        <button type="button" onclick="document.getElementById('dev-dummy-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold">Batal</button>
+        <button type="submit" id="dev-dum-submit-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">Buat Akun &amp; 20 Data Dummy</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit Kontrol Notaris -->
+<div id="dev-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <h3 id="dev-edit-title" class="text-base font-extrabold text-white">Atur Masa Aktif &amp; Kuota</h3>
+    <input type="hidden" id="dev-edit-id" />
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Tanggal Berakhir Masa Aktif</label>
+        <input type="date" id="dev-edit-expired" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Batas Kuota Penyimpanan Cloud</label>
+        <select id="dev-edit-quota-preset" onchange="onDevQuotaPresetChange(this.value)" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold outline-none">
+          <option value="5">5 MB</option>
+          <option value="10">10 MB</option>
+          <option value="50">50 MB</option>
+          <option value="100">100 MB</option>
+          <option value="500">500 MB</option>
+          <option value="1024">1 GB (1024 MB)</option>
+          <option value="2048">2 GB (2048 MB)</option>
+          <option value="5120">5 GB (5120 MB)</option>
+          <option value="10240">10 GB (10240 MB)</option>
+          <option value="20480">20 GB (20480 MB)</option>
+          <option value="51200">50 GB (51200 MB)</option>
+          <option value="CUSTOM">Custom (Ketik MB Sendiri)</option>
+        </select>
+        <input type="number" id="dev-edit-quota" min="5" step="1" placeholder="Masukkan batas MB..." class="hidden mt-2 w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Maksimal Akun Karyawan (Default 5)</label>
+        <input type="number" id="dev-edit-max-staff" min="1" max="100" step="1" value="5" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-300 mb-1">Status Akses</label>
+        <select id="dev-edit-status" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none">
+          <option value="AKTIF">AKTIF</option>
+          <option value="NONAKTIF">NONAKTIF (Blokir Login)</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="document.getElementById('dev-edit-modal').classList.add('hidden')"
+        class="px-4 py-2 bg-slate-800 text-slate-300 text-xs font-bold rounded-xl">Batal</button>
+      <button type="button" onclick="saveDeveloperEdit()"
+        class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl">Simpan Kontrol</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let devCachedUsername = '';
+  let devCachedEmail = 'ardinaka.digital@gmail.com';
+  let devTenantsCache = [];
+  let devMaintCfg = {};
+  let devMaintRequests = [];
+  let devNotifAcks = [];
+  let devEmailLogs = [];
+  let devAttPreviewState = { dataUrl: '', name: 'lampiran.jpg' };
+  let devPendingQrisData = null;
+  let devRemoveQrisFlag = false;
+
+  function switchDevTab(tab) {
+    const isCtrl = tab === 'control';
+    const p1 = document.getElementById('dev-tab-tenants');
+    const p2 = document.getElementById('dev-tab-control');
+    p1?.classList.toggle('hidden', isCtrl);
+    p2?.classList.toggle('hidden', !isCtrl);
+    const activePanel = isCtrl ? p2 : p1;
+    if (activePanel) {
+      activePanel.classList.remove('fade-slide-in');
+      void activePanel.offsetWidth;
+      activePanel.classList.add('fade-slide-in');
+    }
+    const b1 = document.getElementById('dev-tab-btn-tenants');
+    const b2 = document.getElementById('dev-tab-btn-control');
+    if (isCtrl) {
+      b1.className = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition';
+      b2.className = 'px-4 py-2 rounded-xl text-xs font-extrabold btn-gold-luxury transition flex items-center gap-2';
+    } else {
+      b1.className = 'px-4 py-2 rounded-xl text-xs font-extrabold btn-gold-luxury transition';
+      b2.className = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition flex items-center gap-2';
+    }
+  }
+
+  function loadDeveloperDashboard(forceRefresh) {
+    if (!window.DN_SESSION) return;
+    const tbody = document.getElementById('dev-tenants-tbody');
+    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Menghitung pemakaian penyimpanan cloud...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(function(data) {
+        if (!data) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-rose-400">Gagal memuat data Developer (respons kosong). Silakan Refresh Data.</td></tr>';
+          return;
+        }
+        devCachedUsername = data.devUsername || window.DN_SESSION.username || '';
+        devCachedEmail = data.devEmail || 'ardinaka.digital@gmail.com';
+        devTenantsCache = data.tenants || [];
+        devMaintCfg = data.maintenanceConfig || {};
+        devMaintRequests = data.maintenanceRequests || [];
+        devNotifAcks = data.notificationAcks || [];
+        devEmailLogs = data.emailLogs || [];
+        renderDevMaintenanceTab();
+        renderDevEmailLogsTable();
+        const incList = (devTenantsCache || []).filter(t => Array.isArray(t.incompleteFields) && t.incompleteFields.length > 0);
+        const incBox = document.getElementById('dev-incomplete-alert');
+        const incTxt = document.getElementById('dev-incomplete-alert-text');
+        if (incBox && incTxt) {
+          if (incList.length) {
+            incTxt.innerHTML = 'Terdapat <strong>' + incList.length + ' kantor</strong> dengan data belum lengkap (dapat menyebabkan email kuitansi tidak terkirim): ' +
+              incList.map(t => `<button type="button" onclick="openDevTenantDetailModal('${escapeHtml(t.notarisId)}')" class="underline font-bold text-amber-300 mr-2">${escapeHtml(t.namaNotaris)} (${escapeHtml(t.incompleteFields.join(', '))})</button>`).join('');
+            incBox.classList.remove('hidden');
+          } else {
+            incBox.classList.add('hidden');
+          }
+        }
+        document.getElementById('dev-active-username').textContent = 'User: @' + devCachedUsername;
+        document.getElementById('dev-active-email').textContent = 'Email: ' + devCachedEmail;
+        document.getElementById('dev-total-tenants').textContent = (data.totalTenants || 0) + ' Kantor';
+        devLastTotalBytes = Number(data.totalUsedBytes || 0);
+        document.getElementById('dev-total-storage').textContent = formatDevBytesUnit_(devLastTotalBytes, devStorageUnit);
+
+        if (!data.tenants.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada akun Notaris terdaftar.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data.tenants.map(t => {
+          const sisaBadge = t.sisaHari < 0
+            ? '<span class="px-2 py-0.5 rounded bg-rose-900 text-rose-200 font-bold">Expired (' + t.sisaHari + ' hr)</span>'
+            : t.sisaHari <= 7
+              ? '<span class="px-2 py-0.5 rounded bg-amber-900 text-amber-200 font-bold">Sisa ' + t.sisaHari + ' hari</span>'
+              : '<span class="px-2 py-0.5 rounded bg-emerald-900 text-emerald-200 font-bold">Sisa ' + t.sisaHari + ' hari</span>';
+
+          const staffHtml = (t.staffList || []).length
+            ? `<div class="mt-2">
+                <button type="button" onclick="toggleDevStaffList('${escapeHtml(t.notarisId)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 text-[10px] font-bold border border-slate-700">
+                  Karyawan (${t.staffList.length}) &#9662;
+                </button>
+                <div id="dev-staff-box-${escapeHtml(t.notarisId)}" class="hidden mt-2 pt-2 border-t border-slate-800 space-y-1">` +
+              t.staffList.map(st => `
+                <div class="flex items-center justify-between gap-2 bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800 text-[11px]">
+                  <div class="min-w-0">
+                    <div class="text-slate-200 font-bold truncate">${escapeHtml(st.nama)} <span class="text-slate-400 font-normal">(@${escapeHtml(st.username)})</span></div>
+                    ${st.email ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(st.email)}</div>` : ''}
+                  </div>
+                  <button type="button" onclick="openDevPermDeleteModal('STAFF', '${escapeHtml(st.staffId)}', '${escapeHtml(t.notarisId)}')" class="px-2 py-0.5 rounded bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white font-bold shrink-0">Hapus</button>
+                </div>
+              `).join('') + '</div></div>'
+            : '';
+
+          return `
+            <tr class="hover:bg-slate-800/60 align-top">
+              <td class="py-3.5 px-4">
+                <button type="button" onclick="openDevTenantDetailModal('${escapeHtml(t.notarisId)}')" class="text-left group">
+                  <div class="font-extrabold text-white group-hover:text-amber-300 underline decoration-dotted">${escapeHtml(t.namaNotaris)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(t.notarisId)} &bull; @${escapeHtml(t.username)} &bull; ${escapeHtml(t.email || 'Email belum diisi')}</div>
+                </button>
+                ${(t.incompleteFields && t.incompleteFields.length) ? `<div class="mt-1"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold">Belum lengkap: ${escapeHtml(t.incompleteFields.join(', '))}</span></div>` : ''}
+                ${staffHtml}
+              </td>
+              <td class="py-3.5 px-4 space-y-1">
+                <div class="font-bold text-slate-200">s/d ${escapeHtml(t.expiredAt || '-')}</div>
+                <div>${sisaBadge}</div>
+              </td>
+              <td class="py-3.5 px-4 min-w-[200px]">
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-amber-300">${escapeHtml(t.usedLabel)}</span>
+                  <span class="text-slate-400">Batas: ${escapeHtml(t.quotaLabel)} (${t.usagePct}%)</span></div><div class="text-[10px] text-slate-400 mb-1">Maks. Karyawan: <strong class="text-slate-200">${Number(t.maxStaffLimit || 5)} akun</strong>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${t.usagePct >= 90 ? 'bg-rose-500' : 'bg-blue-500'}" style="width: ${t.usagePct}%"></div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="px-2.5 py-1 rounded-lg font-extrabold text-[10px] ${t.status === 'AKTIF' ? 'bg-emerald-600 text-white' : 'bg-rose-700 text-white'}">${escapeHtml(t.status)}</span>
+              </td>
+              <td class="py-3.5 px-4 text-right w-40">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="openDevTenantDetailModal('${escapeHtml(t.notarisId)}')"
+                    class="px-2 py-1.5 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-lg text-[11px]">Profil</button>
+                  <button type="button" onclick="openDevEditById('${escapeHtml(t.notarisId)}')"
+                    class="px-2 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg text-[11px]">Atur</button>
+                  <button type="button" onclick="openNotarisPwdModalById('${escapeHtml(t.notarisId)}')"
+                    class="px-2 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-[11px]">Sandi</button>
+                  <button type="button" onclick="openDevPermDeleteModal('NOTARIS', '${escapeHtml(t.notarisId)}', '${escapeHtml(t.notarisId)}')"
+                    class="px-2 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg text-[11px]">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      })
+      .withFailureHandler(function(err) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-rose-400">' + err.message + '</td></tr>';
+      })
+      .getDeveloperDashboard(window.DN_SESSION.token, Boolean(forceRefresh));
+  }
+
+  function openDevEditById(id) {
+    const t = devTenantsCache.find(x => x.notarisId === id);
+    if (!t) return;
+    openDevEditModal(t.notarisId, t.namaNotaris, t.expiredAt, t.quotaLimitMb, t.status, t.maxStaffLimit || 5);
+  }
+
+  function openNotarisPwdModalById(id) {
+    const t = devTenantsCache.find(x => x.notarisId === id);
+    if (!t) return;
+    document.getElementById('dev-npwd-id').value = t.notarisId;
+    document.getElementById('dev-npwd-title').textContent = 'Ganti Password: ' + t.namaNotaris;
+    document.getElementById('dev-npwd-new').value = '';
+    document.getElementById('dev-npwd-send-email').checked = true;
+    document.getElementById('dev-notaris-pwd-modal').classList.remove('hidden');
+  }
+
+  function saveNotarisPasswordByDev() {
+    const notarisId = document.getElementById('dev-npwd-id').value;
+    const newPassword = document.getElementById('dev-npwd-new').value;
+    const sendEmail = document.getElementById('dev-npwd-send-email').checked;
+    if (newPassword.length < 6) {
+      if (typeof showAppAlert === 'function') showAppAlert('Validasi', 'Kata sandi baru minimal 6 karakter.', 'error');
+      return;
+    }
+    const btn = document.getElementById('dev-npwd-save-btn');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = 'Update Password';
+        document.getElementById('dev-notaris-pwd-modal').classList.add('hidden');
+        if (typeof showAppAlert === 'function') showAppAlert('Berhasil', res.message, 'success');
+        else if (typeof showToast === 'function') showToast(res.message, 'success');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = 'Update Password';
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message || 'Gagal update password.', 'error');
+      })
+      .resetNotarisPasswordByDevGAS(window.DN_SESSION.token, { notarisId: notarisId, newPassword: newPassword, sendEmail: sendEmail });
+  }
+
+  function openDevPasswordModal() {
+    document.getElementById('dev-pwd-username').value = devCachedUsername || '';
+    document.getElementById('dev-pwd-old').value = '';
+    document.getElementById('dev-pwd-new').value = '';
+    document.getElementById('dev-pwd-confirm').value = '';
+    document.getElementById('dev-pwd-email').value = devCachedEmail || 'ardinaka.digital@gmail.com';
+    document.getElementById('dev-pwd-extra-emails').value = '';
+    document.getElementById('dev-pwd-send-email').checked = true;
+    document.getElementById('dev-password-modal').classList.remove('hidden');
+  }
+
+  function saveDeveloperPassword() {
+    const newUsername = document.getElementById('dev-pwd-username').value.trim();
+    const oldPassword = document.getElementById('dev-pwd-old').value;
+    const newPassword = document.getElementById('dev-pwd-new').value;
+    const confPassword = document.getElementById('dev-pwd-confirm').value;
+    const email = document.getElementById('dev-pwd-email').value.trim();
+    const extraEmails = document.getElementById('dev-pwd-extra-emails').value.trim();
+    const sendEmail = document.getElementById('dev-pwd-send-email').checked;
+
+    if (!newUsername) return showAppAlert('Validasi', 'Username Developer tidak boleh kosong.', 'error');
+    if (!oldPassword) return showAppAlert('Validasi', 'Password lama Developer wajib diisi untuk verifikasi.', 'error');
+    if (newPassword && newPassword.length < 6) return showAppAlert('Validasi', 'Password baru minimal 6 karakter.', 'error');
+    if (newPassword && newPassword !== confPassword) return showAppAlert('Validasi', 'Konfirmasi password baru tidak cocok.', 'error');
+    if (sendEmail && !email && !extraEmails) return showAppAlert('Validasi', 'Isi alamat email tujuan jika centang kirim email aktif.', 'error');
+
+    const btn = document.getElementById('dev-pwd-save-btn');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = 'Simpan Perubahan';
+        if (res.devUsername) {
+          devCachedUsername = res.devUsername;
+          document.getElementById('dev-active-username').textContent = 'User: @' + res.devUsername;
+        }
+        if (res.devEmail) {
+          devCachedEmail = res.devEmail;
+          document.getElementById('dev-active-email').textContent = 'Email: ' + res.devEmail;
+        }
+        document.getElementById('dev-password-modal').classList.add('hidden');
+        if (typeof showAppAlert === 'function') showAppAlert('Berhasil', res.message, 'success');
+        else if (typeof showToast === 'function') showToast(res.message, 'success');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = 'Simpan Perubahan';
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message || 'Gagal update akun Developer.', 'error');
+      })
+      .updateDeveloperPasswordGAS(window.DN_SESSION.token, {
+        newUsername: newUsername,
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+        email: email,
+        extraEmails: extraEmails,
+        sendEmail: sendEmail
+      });
+  }
+
+  function openDevPermDeleteModal(targetType, targetId, parentNotarisId) {
+    const t = devTenantsCache.find(x => x.notarisId === parentNotarisId);
+    let htmlReview = '';
+    if (targetType === 'NOTARIS' && t) {
+      htmlReview = `
+        <div><strong>Tipe Target:</strong> <span class="text-rose-400 font-extrabold">AKUN KANTOR NOTARIS + SELURUH DATA</span></div>
+        <div><strong>Nama Kantor:</strong> ${escapeHtml(t.namaNotaris)}</div>
+        <div><strong>Username:</strong> @${escapeHtml(t.username)} (${escapeHtml(t.notarisId)})</div>
+        <div><strong>Dampak:</strong> Menghapus permanen akun Owner, <strong>${(t.staffList || []).length} akun karyawan</strong>, 3 Google Sheets, serta penyimpanan cloud (${escapeHtml(t.usedLabel)}).</div>
+      `;
+    } else if (t) {
+      const st = (t.staffList || []).find(s => s.staffId === targetId);
+      htmlReview = `
+        <div><strong>Tipe Target:</strong> <span class="text-rose-400 font-extrabold">AKUN KARYAWAN / STAF</span></div>
+        <div><strong>Nama Karyawan:</strong> ${escapeHtml(st ? st.nama : targetId)}</div>
+        <div><strong>Username:</strong> @${escapeHtml(st ? st.username : '-')} (${escapeHtml(targetId)})</div>
+        <div><strong>Kantor Induk:</strong> ${escapeHtml(t.namaNotaris)}</div>
+      `;
+    }
+    document.getElementById('dev-del-type').value = targetType;
+    document.getElementById('dev-del-id').value = targetId;
+    document.getElementById('dev-del-pin').value = '';
+    document.getElementById('dev-del-review-box').innerHTML = htmlReview;
+    document.getElementById('dev-perm-delete-modal').classList.remove('hidden');
+  }
+
+  function executeDevPermanentDelete() {
+    const targetType = document.getElementById('dev-del-type').value;
+    const targetId = document.getElementById('dev-del-id').value;
+    const pin = document.getElementById('dev-del-pin').value.trim();
+    if (pin !== '847847') {
+      showAppAlert('Sandi Salah', 'Masukkan sandi keamanan 847847 untuk menghapus permanen.', 'error');
+      return;
+    }
+    const btn = document.getElementById('dev-del-confirm-btn');
+    btn.disabled = true; btn.textContent = 'Menghapus Permanen...';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = 'Hapus Full Permanen';
+        document.getElementById('dev-perm-delete-modal').classList.add('hidden');
+        showAppAlert('Hapus Permanen Berhasil', res.message, 'success');
+        loadDeveloperDashboard();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = 'Hapus Full Permanen';
+        showAppAlert('Gagal Menghapus', err.message || 'Gagal menghapus akun.', 'error');
+      })
+      .permanentDeleteAccountByDevGAS(window.DN_SESSION.token, {
+        targetType: targetType,
+        targetId: targetId,
+        securityPin: pin
+      });
+  }
+
+  function onDevQuotaPresetChange(val) {
+    const customInp = document.getElementById('dev-edit-quota');
+    if (val === 'CUSTOM') {
+      customInp.classList.remove('hidden');
+    } else {
+      customInp.classList.add('hidden');
+      customInp.value = val;
+    }
+  }
+
+  function openDevEditModal(id, nama, exp, quotaMb, status, maxStaffLimit) {
+    document.getElementById('dev-edit-id').value = id;
+    document.getElementById('dev-edit-title').textContent = 'Atur: ' + nama;
+    document.getElementById('dev-edit-expired').value = exp;
+    const presetSel = document.getElementById('dev-edit-quota-preset');
+    const customInp = document.getElementById('dev-edit-quota');
+    const qStr = String(Number(quotaMb) || 1024);
+    const hasOpt = Array.from(presetSel.options).some(opt => opt.value === qStr);
+    if (hasOpt) {
+      presetSel.value = qStr;
+      customInp.classList.add('hidden');
+      customInp.value = qStr;
+    } else {
+      presetSel.value = 'CUSTOM';
+      customInp.classList.remove('hidden');
+      customInp.value = qStr;
+    }
+    document.getElementById('dev-edit-status').value = status;
+    const msEl = document.getElementById('dev-edit-max-staff');
+    if (msEl) msEl.value = Math.max(1, Number(maxStaffLimit) || 5);
+    document.getElementById('dev-edit-modal').classList.remove('hidden');
+  }
+
+  function saveDeveloperEdit() {
+    const payload = {
+      notarisId: document.getElementById('dev-edit-id').value,
+      expiredAt: document.getElementById('dev-edit-expired').value,
+      quotaLimitMb: document.getElementById('dev-edit-quota').value,
+      status: document.getElementById('dev-edit-status').value,
+      maxStaffLimit: Number(document.getElementById('dev-edit-max-staff')?.value || 5)
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        document.getElementById('dev-edit-modal').classList.add('hidden');
+        if (typeof showToast === 'function') showToast(res.message, 'success');
+        loadDeveloperDashboard();
+      })
+      .withFailureHandler(function(err) {
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal Memperbarui', err.message || 'Terjadi kesalahan.', 'error');
+        else if (typeof showToast === 'function') showToast(err.message || 'Gagal.', 'error');
+      })
+      .updateNotarisControl(window.DN_SESSION.token, payload);
+  }
+
+
+  function renderDevMaintenanceTab() {
+    const cfg = devMaintCfg || {};
+    document.getElementById('dev-cfg-email').value = cfg.devEmail || devCachedEmail || '';
+    document.getElementById('dev-cfg-wa').value = cfg.devWa || '';
+    document.getElementById('dev-cfg-warn-days').value = (cfg.warnDaysBefore !== undefined ? cfg.warnDaysBefore : 10);
+    document.getElementById('dev-cfg-warn-daily').checked = Number(cfg.warnIntervalDays !== undefined ? cfg.warnIntervalDays : 1) >= 1;
+
+    const qPct = Number(cfg.quotaWarnRemainingPct !== undefined ? cfg.quotaWarnRemainingPct : 10);
+    document.getElementById('dev-cfg-quota-pct').value = qPct;
+    const qPreset = document.getElementById('dev-cfg-quota-preset');
+    qPreset.value = ['5','10','15','20'].includes(String(qPct)) ? String(qPct) : 'CUSTOM';
+
+    devPendingQrisData = null;
+    devRemoveQrisFlag = false;
+    const prevImg = document.getElementById('dev-cfg-qris-preview');
+    const emptyEl = document.getElementById('dev-cfg-qris-empty');
+    if (cfg.qrisDataUrl) {
+      prevImg.src = cfg.qrisDataUrl;
+      prevImg.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+    } else {
+      prevImg.src = '';
+      prevImg.classList.add('hidden');
+      emptyEl.classList.remove('hidden');
+    }
+    const fileInp = document.getElementById('dev-cfg-qris-file');
+    if (fileInp) fileInp.value = '';
+
+    const banksWrap = document.getElementById('dev-cfg-banks-list');
+    banksWrap.innerHTML = '';
+    const banks = Array.isArray(cfg.bankAccounts) && cfg.bankAccounts.length ? cfg.bankAccounts : [{ bank: '', noRek: '', atasNama: '' }];
+    banks.forEach(b => addDevBankRow(b.bank, b.noRek, b.atasNama));
+
+    const pkgsWrap = document.getElementById('dev-cfg-pkgs-list');
+    pkgsWrap.innerHTML = '';
+    const pkgs = Array.isArray(cfg.packages) && cfg.packages.length ? cfg.packages : [{ label: '1 Bulan', months: 1, nominal: 150000 }];
+    pkgs.forEach(p => addDevPkgRow(p.label, p.months, p.nominal));
+
+    const pendingCount = (devMaintRequests || []).filter(r => r.status === 'PENDING' || r.status === 'MENUNGGU_KONFIRMASI' || r.status === 'PENDING_NEGO').length;
+    const badge = document.getElementById('dev-pending-req-badge');
+    if (pendingCount > 0) {
+      badge.textContent = String(pendingCount);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    const reqTbody = document.getElementById('dev-maint-req-tbody');
+    if (!devMaintRequests.length) {
+      reqTbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada pengajuan perpanjangan.</td></tr>';
+    } else {
+      reqTbody.innerHTML = devMaintRequests.map(r => {
+        const isDone = (r.status === 'APPROVED' || r.status === 'DISETUJUI' || r.status === 'REJECTED' || r.status === 'DITOLAK');
+        const stCls = (r.status === 'APPROVED' || r.status === 'DISETUJUI')
+          ? 'bg-emerald-600 text-white'
+          : (r.status === 'REJECTED' || r.status === 'DITOLAK')
+            ? 'bg-rose-700 text-white'
+            : (r.status === 'PENDING_NEGO')
+              ? 'bg-sky-600 text-white'
+              : 'bg-amber-500 text-slate-950';
+        const aksi = !isDone
+          ? `<button type="button" onclick="openDevMaintActionModal('${escapeHtml(r.reqId)}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold">Proses Aksi</button>`
+          : `<span class="text-[11px] text-slate-400">${escapeHtml(r.processedAt || '-')}</span>`;
+        const nominalFmt = 'Rp ' + Number(r.nominal || 0).toLocaleString('id-ID');
+        return `<tr class="hover:bg-slate-800/50 align-top">
+          <td class="py-3 px-4 text-slate-300 whitespace-nowrap">${escapeHtml(r.createdAt || '-')}</td>
+          <td class="py-3 px-4"><div class="font-bold text-white">${escapeHtml(r.namaKantor)}</div><div class="text-[11px] text-slate-400">${escapeHtml(r.notarisId)} • ${escapeHtml(r.requester)}</div></td>
+          <td class="py-3 px-4"><div class="font-bold text-amber-300">${escapeHtml(r.paketLabel)} (${nominalFmt})</div><div class="text-[11px] text-slate-400">Tujuan: ${escapeHtml(r.bankTujuan || '-')}</div></td>
+          <td class="py-3 px-4">${r.buktiUrl ? `<a href="${escapeHtml(r.buktiUrl)}" target="_blank" class="text-blue-400 underline font-bold">Lihat Bukti Transfer</a>` : '<span class="text-slate-500">Tanpa file</span>'}${r.catatan ? `<div class="text-[11px] text-slate-300 mt-1">User: ${escapeHtml(r.catatan)}</div>` : ''}${r.devNote ? `<div class="text-[11px] text-amber-300 mt-1">Dev: ${escapeHtml(r.devNote)}</div>` : ''}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stCls}">${escapeHtml(r.status)}</span></td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">${aksi}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Populate tenant dropdown for Kuitansi JPG generator
+    const kwtSel = document.getElementById('dev-kwt-tenant');
+    if (kwtSel) {
+      const prevVal = kwtSel.value;
+      kwtSel.innerHTML = (devTenantsCache || []).map(t => `<option value="${escapeHtml(t.notarisId)}">${escapeHtml(t.namaNotaris)} (${escapeHtml(t.notarisId)})</option>`).join('');
+      if (prevVal && (devTenantsCache || []).some(t => t.notarisId === prevVal)) kwtSel.value = prevVal;
+      onDevKwtTenantChange();
+    }
+
+    const ackTbody = document.getElementById('dev-ack-logs-tbody');
+    if (!devNotifAcks.length) {
+      ackTbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada log notifikasi yang dibaca/disilang.</td></tr>';
+    } else {
+      ackTbody.innerHTML = devNotifAcks.map(a => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="py-2.5 px-4 text-slate-300 whitespace-nowrap">${escapeHtml(a.ackedAt || '-')}</td>
+          <td class="py-2.5 px-4 font-bold text-white">${escapeHtml(a.namaKantor || a.notarisId)}</td>
+          <td class="py-2.5 px-4 text-slate-200">${escapeHtml(a.namaUser || a.username)} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${escapeHtml(a.role)}</span></td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${a.notifType === 'QUOTA' ? 'bg-rose-900 text-rose-200' : 'bg-amber-900 text-amber-200'}">${escapeHtml(a.notifType)}</span></td>
+          <td class="py-2.5 px-4 text-slate-300">${escapeHtml(a.detail || '-')}</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function onDevCfgQuotaPreset(val) {
+    if (val !== 'CUSTOM') document.getElementById('dev-cfg-quota-pct').value = val;
+  }
+
+  function onDevQrisFileChange(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const dataUrl = String(ev.target.result || '');
+      const parts = dataUrl.split(',');
+      if (parts.length === 2) {
+        devPendingQrisData = { name: file.name, mimeType: file.type || 'image/png', base64: parts[1] };
+        devRemoveQrisFlag = false;
+        const prevImg = document.getElementById('dev-cfg-qris-preview');
+        prevImg.src = dataUrl;
+        prevImg.classList.remove('hidden');
+        document.getElementById('dev-cfg-qris-empty').classList.add('hidden');
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeDevQrisImage() {
+    devPendingQrisData = null;
+    devRemoveQrisFlag = true;
+    document.getElementById('dev-cfg-qris-preview').src = '';
+    document.getElementById('dev-cfg-qris-preview').classList.add('hidden');
+    document.getElementById('dev-cfg-qris-empty').classList.remove('hidden');
+    const fileInp = document.getElementById('dev-cfg-qris-file');
+    if (fileInp) fileInp.value = '';
+  }
+
+  function addDevBankRow(bank, noRek, atasNama) {
+    const wrap = document.getElementById('dev-cfg-banks-list');
+    const div = document.createElement('div');
+    div.className = 'dev-bank-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-950/70 p-2 rounded-xl border border-slate-800';
+    div.innerHTML = `
+      <input type="text" placeholder="Bank (BCA/BRI)" value="${escapeHtml(bank || '')}" class="dev-b-name sm:col-span-3 px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none" />
+      <input type="text" placeholder="No. Rekening" value="${escapeHtml(noRek || '')}" class="dev-b-norek sm:col-span-4 px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none" />
+      <input type="text" placeholder="Atas Nama" value="${escapeHtml(atasNama || '')}" class="dev-b-holder sm:col-span-4 px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none" />
+      <button type="button" onclick="this.closest('.dev-bank-row').remove()" class="sm:col-span-1 px-2 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white font-bold">&times;</button>
+    `;
+    wrap.appendChild(div);
+  }
+
+  function addDevPkgRow(label, months, nominal) {
+    const wrap = document.getElementById('dev-cfg-pkgs-list');
+    const div = document.createElement('div');
+    div.className = 'dev-pkg-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-950/70 p-2 rounded-xl border border-slate-800';
+    div.innerHTML = `
+      <input type="text" placeholder="Label (1 Bulan)" value="${escapeHtml(label || '')}" class="dev-p-label sm:col-span-4 px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none" />
+      <input type="number" min="1" placeholder="Bulan" value="${Number(months) || 1}" class="dev-p-months sm:col-span-3 px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none" />
+      <input type="number" min="0" placeholder="Nominal Rp" value="${Number(nominal) || 0}" class="dev-p-nominal sm:col-span-4 px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none" />
+      <button type="button" onclick="this.closest('.dev-pkg-row').remove()" class="sm:col-span-1 px-2 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white font-bold">&times;</button>
+    `;
+    wrap.appendChild(div);
+  }
+
+  function saveMaintenanceSettingsDev() {
+    const banks = Array.from(document.querySelectorAll('#dev-cfg-banks-list .dev-bank-row')).map(row => ({
+      bank: row.querySelector('.dev-b-name').value.trim(),
+      noRek: row.querySelector('.dev-b-norek').value.trim(),
+      atasNama: row.querySelector('.dev-b-holder').value.trim()
+    })).filter(b => b.bank || b.noRek);
+
+    const packages = Array.from(document.querySelectorAll('#dev-cfg-pkgs-list .dev-pkg-row')).map(row => ({
+      label: row.querySelector('.dev-p-label').value.trim(),
+      months: Number(row.querySelector('.dev-p-months').value) || 1,
+      nominal: Number(row.querySelector('.dev-p-nominal').value) || 0
+    })).filter(p => p.label);
+
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('dev-cfg-save-btn', 'Menyimpan...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'Tersimpan!');
+        if (typeof showAppAlert === 'function') showAppAlert('Berhasil', res.message, 'success');
+        loadDeveloperDashboard();
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal');
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message || 'Gagal menyimpan pengaturan.', 'error');
+      })
+      .saveMaintenanceSettingsDevGAS(window.DN_SESSION.token, {
+        devEmail: document.getElementById('dev-cfg-email').value.trim(),
+        devWa: document.getElementById('dev-cfg-wa').value.trim(),
+        qrisData: devPendingQrisData,
+        removeQris: devRemoveQrisFlag,
+        bankAccounts: banks,
+        packages: packages,
+        warnDaysBefore: Number(document.getElementById('dev-cfg-warn-days').value),
+        warnIntervalDays: document.getElementById('dev-cfg-warn-daily').checked ? 1 : 0,
+        quotaWarnRemainingPct: Number(document.getElementById('dev-cfg-quota-pct').value)
+      });
+  }
+
+  function toggleDevStaffList(notarisId) {
+    const box = document.getElementById('dev-staff-box-' + notarisId);
+    if (box) box.classList.toggle('hidden');
+  }
+
+  function generateAutoReceiptNo(notarisId) {
+    const d = new Date();
+    const ymd = d.toISOString().slice(2, 10).replace(/-/g, '');
+    const rnd = Math.floor(1000 + Math.random() * 9000);
+    return 'KWT-' + (notarisId || 'DNS') + '-' + ymd + '-' + rnd;
+  }
+
+  function buildReceiptJpegDataUrl(opts) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 760;
+    const ctx = canvas.getContext('2d');
+    const devEmailTxt = opts.devEmail || (devMaintCfg && devMaintCfg.devEmail) || devCachedEmail || 'ardinaka.digital@gmail.com';
+
+    // Outer light canvas background (outside receipt card)
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, 1200, 760);
+
+    // Main Receipt Card Box
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(36, 28, 1128, 650);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 28, 1128, 650);
+
+    // Top Navy Header inside card
+    const grad = ctx.createLinearGradient(36, 28, 1164, 28);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(1, '#1e3a8a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(36, 28, 1128, 148);
+
+    // Gold Accent Line
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(36, 176, 1128, 7);
+
+    // Header Text
+    ctx.fillStyle = '#fcd34d';
+    ctx.font = 'bold 19px Arial, sans-serif';
+    ctx.fillText('KUITANSI PEMBAYARAN RESMI', 72, 74);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 36px Arial, sans-serif';
+    ctx.fillText('DN Smart — Digital Notaris Smart', 72, 120);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '16px Arial, sans-serif';
+    ctx.fillText('Email Resmi: ' + devEmailTxt, 72, 152);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('No: ' + (opts.receiptNo || generateAutoReceiptNo(opts.notarisId)), 1128, 84);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '17px Arial, sans-serif';
+    ctx.fillText('Tanggal: ' + (opts.tanggal || new Date().toLocaleDateString('id-ID')), 1128, 118);
+    ctx.textAlign = 'left';
+
+    // Inner Details Box
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(72, 212, 1056, 330);
+
+    const rows = [
+      ['Telah Terima Dari', opts.namaKantor || '-'],
+      ['ID Kantor Notaris', opts.notarisId || '-'],
+      ['Metode Pembayaran', opts.metodeBayar || 'Transfer / QRIS'],
+      ['Untuk Pembayaran', opts.keterangan || 'Pemeliharaan Sistem DN Smart']
+    ];
+    let y = 262;
+    rows.forEach(([lbl, val]) => {
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 19px Arial, sans-serif';
+      ctx.fillText(lbl, 104, y);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 21px Arial, sans-serif';
+      ctx.fillText(':  ' + String(val).slice(0, 62), 344, y);
+      y += 54;
+    });
+
+    // Nominal Box
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(72, 566, 560, 82);
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(72, 566, 560, 82);
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 16px Arial, sans-serif';
+    ctx.fillText('JUMLAH PEMBAYARAN', 96, 596);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 30px Arial, sans-serif';
+    const nomStr = 'Rp ' + Math.round(Number(opts.nominal) || 0).toLocaleString('id-ID');
+    ctx.fillText(nomStr, 96, 632);
+
+    // LUNAS Stamp
+    ctx.save();
+    ctx.translate(970, 606);
+    ctx.rotate(-0.14);
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(-115, -38, 230, 76);
+    ctx.fillStyle = '#059669';
+    ctx.font = 'bold 40px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('LUNAS', 0, 14);
+    ctx.restore();
+    ctx.textAlign = 'left';
+
+    // Outer Footer OUTSIDE the receipt card box
+    ctx.fillStyle = '#475569';
+    ctx.font = '16px Arial, sans-serif';
+    ctx.fillText('Dokumen ini diterbitkan secara elektronik oleh sistem DN Smart (' + devEmailTxt + ').', 36, 722);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Developed by Ardinaka.Digital', 1164, 722);
+    ctx.textAlign = 'left';
+
+    return canvas.toDataURL('image/jpeg', 0.94);
+  }
+
+  function onDevKwtTenantChange() {
+    const id = document.getElementById('dev-kwt-tenant')?.value;
+    const t = devTenantsCache.find(x => x.notarisId === id);
+    if (t && document.getElementById('dev-kwt-email')) {
+      document.getElementById('dev-kwt-email').value = t.email || '';
+    }
+    previewDevReceiptJpg();
+  }
+
+  function previewDevReceiptJpg() {
+    const id = document.getElementById('dev-kwt-tenant')?.value || '';
+    const t = devTenantsCache.find(x => x.notarisId === id);
+    const dataUrl = buildReceiptJpegDataUrl({
+      receiptNo: generateAutoReceiptNo(id),
+      namaKantor: t ? t.namaNotaris : 'Kantor Notaris',
+      notarisId: id,
+      nominal: Number(document.getElementById('dev-kwt-nominal')?.value || 0),
+      metodeBayar: document.getElementById('dev-kwt-method')?.value || 'QRIS / Transfer',
+      keterangan: document.getElementById('dev-kwt-desc')?.value || 'Pemeliharaan Sistem DN Smart',
+      tanggal: new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' })
+    });
+    const img = document.getElementById('dev-kwt-preview-img');
+    if (img) img.src = dataUrl;
+    return dataUrl;
+  }
+
+
+  function shareDevReceiptToWhatsApp() {
+    const id = document.getElementById('dev-kwt-tenant')?.value || '';
+    const t = devTenantsCache.find(x => x.notarisId === id);
+    const keterangan = document.getElementById('dev-kwt-desc')?.value.trim() || 'Pemeliharaan Sistem DN Smart';
+    const nominal = Number(document.getElementById('dev-kwt-nominal')?.value || 0);
+    const metodeBayar = document.getElementById('dev-kwt-method')?.value.trim() || 'QRIS / Transfer';
+    const dataUrl = previewDevReceiptJpg();
+    const caption = `*KUITANSI PEMBAYARAN DN SMART*\nKantor: *${t ? t.namaNotaris : id}*\nKeterangan: ${keterangan}\nNominal: *Rp ${Math.round(nominal).toLocaleString('id-ID')}*\nMetode: ${metodeBayar}\n\n_Developed by Ardinaka.Digital_`;
+    if (typeof window.dnShareToWhatsAppHybrid === 'function') {
+      window.dnShareToWhatsAppHybrid({
+        title: 'Kuitansi DN Smart — ' + (t ? t.namaNotaris : id),
+        caption: caption,
+        jpgDataUrl: dataUrl,
+        jpgFilename: 'Kuitansi_DN_Smart_' + (id || 'Kantor') + '.jpg',
+        includeImage: true
+      });
+    }
+  }
+
+  function downloadDevReceiptJpg() {
+    const dataUrl = previewDevReceiptJpg();
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'Kuitansi_DN_Smart_' + (document.getElementById('dev-kwt-tenant')?.value || 'Kantor') + '.jpg';
+    a.click();
+  }
+
+  function sendManualReceiptDev() {
+    const id = document.getElementById('dev-kwt-tenant')?.value || '';
+    const t = devTenantsCache.find(x => x.notarisId === id);
+    const emailTujuan = document.getElementById('dev-kwt-email').value.trim();
+    const keterangan = document.getElementById('dev-kwt-desc').value.trim();
+    const nominal = Number(document.getElementById('dev-kwt-nominal').value) || 0;
+    const metodeBayar = document.getElementById('dev-kwt-method').value.trim();
+    const receiptNo = generateAutoReceiptNo(id);
+    const dataUrl = buildReceiptJpegDataUrl({
+      receiptNo: receiptNo,
+      namaKantor: t ? t.namaNotaris : 'Kantor Notaris',
+      notarisId: id,
+      nominal: nominal,
+      metodeBayar: metodeBayar,
+      keterangan: keterangan,
+      tanggal: new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' })
+    });
+
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('dev-kwt-send-btn', 'Mengirim JPG...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'Terkirim!');
+        if (typeof showAppAlert === 'function') showAppAlert('Kuitansi Terkirim', res.message, 'success');
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal');
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal Mengirim', err.message || 'Gagal kirim kuitansi.', 'error');
+      })
+      .sendManualReceiptDevGAS(window.DN_SESSION.token, {
+        notarisId: id,
+        namaKantor: t ? t.namaNotaris : '',
+        keterangan: keterangan,
+        nominal: nominal,
+        metodeBayar: metodeBayar,
+        emailTujuan: emailTujuan,
+        receiptNo: receiptNo,
+        receiptJpegBase64: dataUrl
+      });
+  }
+
+  function openDevMaintActionModal(reqId) {
+    const r = devMaintRequests.find(x => x.reqId === reqId);
+    if (!r) return;
+    document.getElementById('dev-ma-reqid').value = r.reqId;
+    document.getElementById('dev-ma-subtitle').textContent = r.namaKantor + ' (' + r.notarisId + ') • ' + r.reqId;
+    document.getElementById('dev-ma-summary').innerHTML = `
+      <div><strong>Paket:</strong> ${escapeHtml(r.paketLabel)} (${r.months} Bulan) — <strong>Rp ${Number(r.nominal || 0).toLocaleString('id-ID')}</strong></div>
+      <div><strong>Tujuan:</strong> ${escapeHtml(r.bankTujuan || '-')}</div>
+      <div><strong>Catatan User:</strong> ${escapeHtml(r.catatan || '-')}</div>
+      ${r.buktiUrl ? `<div><a href="${escapeHtml(r.buktiUrl)}" target="_blank" class="text-blue-400 underline font-bold">Buka Bukti Transfer di Cloud</a></div>` : ''}
+    `;
+    document.getElementById('dev-ma-note').value = r.devNote || '';
+    document.getElementById('dev-maint-action-modal').classList.remove('hidden');
+  }
+
+  function submitDevMaintAction(mode) {
+    const reqId = document.getElementById('dev-ma-reqid').value;
+    const devNote = document.getElementById('dev-ma-note').value.trim();
+    const r = devMaintRequests.find(x => x.reqId === reqId);
+
+    if (mode === 'PENDING_NEGO' && !devNote) {
+      if (typeof showAppAlert === 'function') showAppAlert('Catatan Wajib', 'Isi catatan alasan Pending / Negosiasi untuk dikirim ke user.', 'error');
+      return;
+    }
+
+    const modalEl = document.getElementById('dev-maint-action-modal');
+    if (mode === 'APPROVE') {
+      const jpgDataUrl = buildReceiptJpegDataUrl({
+        receiptNo: generateAutoReceiptNo(r ? r.notarisId : 'ACC'),
+        namaKantor: r ? r.namaKantor : '',
+        notarisId: r ? r.notarisId : '',
+        nominal: r ? r.nominal : 0,
+        metodeBayar: r ? r.bankTujuan : 'QRIS / Transfer',
+        keterangan: 'Perpanjangan Pemeliharaan ' + (r ? r.paketLabel : '') + (devNote ? ' — ' + devNote : ''),
+        tanggal: new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' })
+      });
+      google.script.run
+        .withSuccessHandler(function(res) {
+          modalEl.classList.add('hidden');
+          if (typeof showAppAlert === 'function') showAppAlert('Perpanjangan Disetujui', res.message, 'success');
+          loadDeveloperDashboard();
+        })
+        .withFailureHandler(function(err) {
+          if (typeof showAppAlert === 'function') showAppAlert('Gagal ACC', err.message || 'Terjadi kesalahan.', 'error');
+        })
+        .approveMaintenanceRequestDevGAS(window.DN_SESSION.token, { reqId: reqId, devNote: devNote, receiptJpegBase64: jpgDataUrl });
+    } else if (mode === 'PENDING_NEGO') {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          modalEl.classList.add('hidden');
+          if (typeof showAppAlert === 'function') showAppAlert('Status Pending / Negosiasi', res.message, 'info');
+          loadDeveloperDashboard();
+        })
+        .withFailureHandler(function(err) {
+          if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message || 'Terjadi kesalahan.', 'error');
+        })
+        .pendingNegoMaintenanceRequestDevGAS(window.DN_SESSION.token, { reqId: reqId, devNote: devNote });
+    } else {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          modalEl.classList.add('hidden');
+          if (typeof showToast === 'function') showToast(res.message, 'info');
+          loadDeveloperDashboard();
+        })
+        .withFailureHandler(function(err) {
+          if (typeof showAppAlert === 'function') showAppAlert('Gagal Menolak', err.message || 'Terjadi kesalahan.', 'error');
+        })
+        .rejectMaintenanceRequestDevGAS(window.DN_SESSION.token, { reqId: reqId, devNote: devNote });
+    }
+  }
+
+
+  function openDevTenantDetailModal(notarisId) {
+    const t = devTenantsCache.find(x => x.notarisId === notarisId);
+    document.getElementById('dev-td-id').value = notarisId;
+    document.getElementById('dev-td-subtitle').textContent = (t ? t.namaNotaris : notarisId) + ' (' + notarisId + ')';
+    document.getElementById('dev-td-username').textContent = t ? ('@' + t.username) : '-';
+    document.getElementById('dev-td-status').textContent = t ? (t.status + ' s/d ' + (t.expiredAt || '-')) : '-';
+    document.getElementById('dev-td-nama').value = t ? t.namaNotaris : '';
+    document.getElementById('dev-td-ppat').value = t ? (t.namaNotarisPpat || '') : '';
+    document.getElementById('dev-td-email').value = t ? (t.email || '') : '';
+    document.getElementById('dev-td-wa').value = t ? (t.noWa || '') : '';
+    document.getElementById('dev-td-alamat').value = t ? (t.alamatKantor || '') : '';
+    document.getElementById('dev-td-send-email').checked = false; // Default mati
+
+    const img = document.getElementById('dev-td-logo-img');
+    const empty = document.getElementById('dev-td-logo-empty');
+    img.classList.add('hidden');
+    empty.classList.remove('hidden');
+    empty.textContent = 'Memuat logo...';
+    document.getElementById('dev-tenant-detail-modal').classList.remove('hidden');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res) return;
+        document.getElementById('dev-td-nama').value = res.namaNotaris || '';
+        document.getElementById('dev-td-ppat').value = res.namaNotarisPpat || '';
+        document.getElementById('dev-td-email').value = res.email || '';
+        document.getElementById('dev-td-wa').value = res.noWa || '';
+        document.getElementById('dev-td-alamat').value = res.alamatKantor || '';
+        if (res.logoDataUrl) {
+          img.src = res.logoDataUrl;
+          img.classList.remove('hidden');
+          empty.classList.add('hidden');
+        } else {
+          empty.textContent = 'Tanpa Logo';
+        }
+      })
+      .withFailureHandler(function() {
+        empty.textContent = 'Tanpa Logo';
+      })
+      .getTenantDetailByDevGAS(window.DN_SESSION.token, notarisId);
+  }
+
+  function saveDevTenantProfile() {
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('dev-td-save-btn', 'Menyimpan...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'Tersimpan!');
+        document.getElementById('dev-tenant-detail-modal').classList.add('hidden');
+        if (typeof showAppAlert === 'function') showAppAlert('Profil Diperbarui', res.message, 'success');
+        loadDeveloperDashboard(false);
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal');
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal', err.message || 'Gagal memperbarui profil.', 'error');
+      })
+      .updateTenantProfileByDevGAS(window.DN_SESSION.token, {
+        notarisId: document.getElementById('dev-td-id').value,
+        namaNotaris: document.getElementById('dev-td-nama').value.trim(),
+        namaNotarisPpat: document.getElementById('dev-td-ppat').value.trim(),
+        email: document.getElementById('dev-td-email').value.trim(),
+        noWa: document.getElementById('dev-td-wa').value.trim(),
+        alamatKantor: document.getElementById('dev-td-alamat').value.trim(),
+        sendEmail: document.getElementById('dev-td-send-email').checked
+      });
+  }
+
+  function renderDevEmailLogsTable() {
+    const tbody = document.getElementById('dev-email-logs-tbody');
+    if (!tbody) return;
+    const q = String(document.getElementById('dev-eml-search')?.value || '').trim().toLowerCase();
+    const flt = document.getElementById('dev-eml-filter')?.value || 'ALL';
+    const dFrom = document.getElementById('dev-eml-date-from')?.value || '';
+    const dTo = document.getElementById('dev-eml-date-to')?.value || '';
+
+    const filtered = (devEmailLogs || []).filter(item => {
+      if (q) {
+        const hay = (item.toEmail + ' ' + item.subject + ' ' + item.badgeType + ' ' + item.attachmentName).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (flt === 'WITH_ATT') {
+        if (!item.attachmentFileId && !item.attachmentUrl && !item.attachmentName) return false;
+      } else if (flt !== 'ALL' && item.status !== flt) {
+        return false;
+      }
+      const datePart = String(item.sentAt || '').slice(0, 10);
+      if (dFrom && datePart && datePart < dFrom) return false;
+      if (dTo && datePart && datePart > dTo) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Tidak ada riwayat email yang cocok.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(item => {
+      const stCls = item.status === 'TERKIRIM' ? 'bg-emerald-600 text-white' : (item.status === 'NO_EMAIL' ? 'bg-amber-500 text-slate-950' : 'bg-rose-700 text-white');
+      const attHtml = item.attachmentFileId
+        ? `<button type="button" onclick="previewDevEmailAttachment('${escapeHtml(item.attachmentFileId)}', '${escapeHtml(item.attachmentName || 'Kuitansi.jpg')}', '${escapeHtml(item.attachmentUrl || '')}', false)" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold">Review</button>
+           <button type="button" onclick="previewDevEmailAttachment('${escapeHtml(item.attachmentFileId)}', '${escapeHtml(item.attachmentName || 'Kuitansi.jpg')}', '${escapeHtml(item.attachmentUrl || '')}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Download</button>`
+        : (item.attachmentUrl ? `<a href="${escapeHtml(item.attachmentUrl)}" target="_blank" class="text-blue-400 underline font-bold">Buka Lampiran</a>` : '<span class="text-slate-500">-</span>');
+      return `<tr class="hover:bg-slate-800/50 align-top">
+        <td class="py-2.5 px-4 text-slate-300 whitespace-nowrap">${escapeHtml(item.sentAt || '-')}</td>
+        <td class="py-2.5 px-4 font-bold text-white">${escapeHtml(item.toEmail || '-')}</td>
+        <td class="py-2.5 px-4"><div class="font-bold text-slate-200">${escapeHtml(item.subject || '-')}</div><div class="text-[10px] text-slate-400">${escapeHtml(item.badgeType || '')}${item.errorMsg ? ' • ' + escapeHtml(item.errorMsg) : ''}</div></td>
+        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stCls}">${escapeHtml(item.status)}</span></td>
+        <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1">${attHtml}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function previewDevEmailAttachment(fileId, fileName, driveUrl, autoDownload) {
+    if (typeof showToast === 'function') showToast('Memuat lampiran...', 'info');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        devAttPreviewState = { dataUrl: res.dataUrl, name: res.name || fileName || 'lampiran.jpg' };
+        if (autoDownload) {
+          triggerDevAttDownload();
+          return;
+        }
+        document.getElementById('dev-att-title').textContent = devAttPreviewState.name;
+        document.getElementById('dev-att-img').src = res.dataUrl;
+        const lnk = document.getElementById('dev-att-drive-link');
+        lnk.href = res.url || driveUrl || '#';
+        document.getElementById('dev-att-preview-modal').classList.remove('hidden');
+      })
+      .withFailureHandler(function(err) {
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal Memuat Lampiran', err.message || 'File tidak ditemukan.', 'error');
+      })
+      .getEmailAttachmentPreviewDevGAS(window.DN_SESSION.token, fileId);
+  }
+
+  function triggerDevAttDownload() {
+    if (!devAttPreviewState.dataUrl) return;
+    const a = document.createElement('a');
+    a.href = devAttPreviewState.dataUrl;
+    a.download = devAttPreviewState.name || 'Kuitansi_DN_Smart.jpg';
+    a.click();
+  }
+
+  function openDevDummyModal() {
+    const suf = Math.floor(100 + Math.random() * 900);
+    document.getElementById('dev-dum-username').value = 'demo.notaris' + suf;
+    document.getElementById('dev-dum-password').value = 'demo1234';
+    document.getElementById('dev-dum-nama').value = 'Kantor Notaris Demo ' + suf;
+    document.getElementById('dev-dum-ppat').value = 'Dr. Demo Nusantara, S.H., M.Kn.';
+    document.getElementById('dev-dum-pegawai').value = 'Staf Admin Demo';
+    document.getElementById('dev-dum-wa').value = '';
+    document.getElementById('dev-dum-email').value = '';
+    document.getElementById('dev-dum-maxstaff').value = 5;
+    document.getElementById('dev-dum-count').value = 20;
+    document.getElementById('dev-dummy-modal').classList.remove('hidden');
+  }
+
+  function submitDevCreateDummy(e) {
+    e.preventDefault();
+    const payload = {
+      username: document.getElementById('dev-dum-username').value.trim(),
+      password: document.getElementById('dev-dum-password').value.trim(),
+      namaNotaris: document.getElementById('dev-dum-nama').value.trim(),
+      namaNotarisPpat: document.getElementById('dev-dum-ppat').value.trim(),
+      namaPegawai: document.getElementById('dev-dum-pegawai').value.trim(),
+      noWa: document.getElementById('dev-dum-wa').value.trim(),
+      emailNotaris: document.getElementById('dev-dum-email').value.trim(),
+      maxStaffLimit: Number(document.getElementById('dev-dum-maxstaff').value) || 5,
+      customerCount: Number(document.getElementById('dev-dum-count').value) || 20
+    };
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('dev-dum-submit-btn', 'Membuat akun & data...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'Selesai!');
+        document.getElementById('dev-dummy-modal').classList.add('hidden');
+        if (typeof showAppAlert === 'function') showAppAlert('Akun Dummy Siap!', res.message, 'success');
+        else if (typeof showToast === 'function') showToast(res.message, 'success');
+        loadDeveloperDashboard(true);
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal');
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal Membuat Dummy', err.message || 'Terjadi kesalahan.', 'error');
+        else if (typeof showToast === 'function') showToast(err.message || 'Gagal.', 'error');
+      })
+      .createDummyNotarisPackageGAS(window.DN_SESSION.token, payload);
+  }
+
+  function logoutDeveloper() {
+    const tok = window.DN_SESSION ? window.DN_SESSION.token : '';
+    if (tok) google.script.run.logoutToken(tok);
+    if (typeof clearClientSession === 'function') clearClientSession();
+    window.DN_SESSION = null;
+    const pwdEl = document.getElementById('login-password');
+    if (pwdEl) pwdEl.value = '';
+    document.getElementById('developer-screen').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+
+  var devStorageUnit = 'MB';
+  var devLastTotalBytes = 0;
+
+  function formatDevBytesUnit_(bytes, unit) {
+    const b = Math.max(0, Number(bytes) || 0);
+    const u = unit || devStorageUnit || 'MB';
+    const fmt = (n, d) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+    if (u === 'KB') return fmt(b / 1024, 1) + ' KB';
+    if (u === 'GB') return fmt(b / (1024 * 1024 * 1024), 3) + ' GB';
+    return fmt(b / (1024 * 1024), 2) + ' MB';
+  }
+
+  function setDevStorageUnit(unit) {
+    devStorageUnit = unit || 'MB';
+    ['KB', 'MB', 'GB'].forEach(u => {
+      const btn = document.getElementById('dev-unit-' + u);
+      if (btn) {
+        btn.className = u === devStorageUnit
+          ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 transition'
+          : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
+      }
+    });
+    const totEl = document.getElementById('dev-total-storage');
+    if (totEl) totEl.textContent = formatDevBytesUnit_(devLastTotalBytes, devStorageUnit);
+    document.querySelectorAll('.dev-tenant-used-cell').forEach(el => {
+      const b = Number(el.getAttribute('data-bytes') || 0);
+      el.textContent = formatDevBytesUnit_(b, devStorageUnit);
+    });
+  }
+
+  function refreshSingleDevTenantStorage(notarisId, btnEl) {
+    const tank = (btnEl && typeof window.dnStartTankProgress === 'function') ? window.dnStartTankProgress(btnEl, 'Hitung...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'OK!');
+        if (res && typeof res.usedBytes === 'number') {
+          const cell = document.querySelector('.dev-tenant-used-cell[data-notaris="' + res.notarisId + '"]');
+          if (cell) {
+            cell.setAttribute('data-bytes', String(res.usedBytes));
+            cell.textContent = formatDevBytesUnit_(res.usedBytes, devStorageUnit);
+          }
+          // Hitung ulang total semua baris di tabel
+          let sum = 0;
+          document.querySelectorAll('.dev-tenant-used-cell').forEach(el => { sum += Number(el.getAttribute('data-bytes') || 0); });
+          devLastTotalBytes = sum;
+          const totEl = document.getElementById('dev-total-storage');
+          if (totEl) totEl.textContent = formatDevBytesUnit_(sum, devStorageUnit);
+        }
+        showToast('Ukuran penyimpanan berhasil diperbarui secara real-time.', 'success');
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal', true);
+        showToast((err && err.message) || 'Gagal menghitung ulang.', 'error');
+      })
+      .devRefreshNotarisStorageGAS(window.DN_SESSION.token, notarisId);
+  }
+</script>

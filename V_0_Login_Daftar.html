@@ -1,0 +1,459 @@
+<!-- =====================================================================
+     FILE: V_0_Login_Daftar.html (VERSI FINAL UPGRADE LENGKAP)
+     ===================================================================== -->
+<!-- =====================================================================
+     FILE: V_0_Login_Daftar.html (VERSI FINAL UPGRADE LENGKAP)
+     ===================================================================== -->
+<!-- =====================================================================
+     FILE 4 (TAHAP 1 - UPGRADE A+) : V_0_Login_Daftar.html
+     FUNGSI                        : Login & Daftar Kantor Notaris/PPAT
+                                     (Alamat, Email, No WA 08.., Logo PDF)
+     ===================================================================== -->
+<div id="login-screen" class="min-h-screen flex flex-col justify-between luxury-surface-bg p-4 sm:p-6">
+  <!-- Bar Tema Pojok Kanan Atas (Halaman Login) -->
+  <div class="w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 relative z-10">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Multi-Notaris Cloud</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="cycleColorTheme()"
+        class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-obsidian-900/90 border border-ivory-200 dark:border-gold-500/30 text-gold-700 dark:text-gold-300 text-xs font-extrabold flex items-center gap-1.5 hover:border-gold-500 transition shadow-xs">
+        <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+        <span class="dn-color-theme-label">Gold</span>
+      </button>
+      <button type="button" onclick="toggleOfficeTheme()"
+        class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-obsidian-900/90 border border-ivory-200 dark:border-gold-500/30 text-slate-700 dark:text-gold-300 text-xs font-bold flex items-center gap-1.5 hover:border-gold-500 transition shadow-xs">
+        <i data-lucide="sun-moon" class="w-3.5 h-3.5 text-gold-600 dark:text-gold-400"></i>
+        <span class="dn-login-theme-label">Mode Terang</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="w-full max-w-lg mx-auto my-auto py-5 relative z-10 fade-slide-in">
+    <!-- Emblem Timbangan Emas -->
+    <div class="flex justify-center -mb-7 relative z-20">
+      <div class="gold-emblem-glow w-16 h-16 rounded-full bg-gradient-to-br from-gold-300 via-gold-500 to-gold-700 p-[2.5px] shadow-xl">
+        <div class="w-full h-full rounded-full bg-white dark:bg-obsidian-950 border border-gold-400/60 flex items-center justify-center">
+          <i data-lucide="scale" class="w-8 h-8 text-gold-700 dark:text-gold-400"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white/95 dark:bg-obsidian-900/90 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-ivory-200 dark:border-gold-500/30 border-t-4 border-t-gold-500 pt-9">
+      <!-- Brand Header -->
+      <div class="px-6 pb-4 text-center space-y-1">
+        <h1 class="text-2xl font-extrabold tracking-tight text-gold-metallic">DN Smart</h1>
+        <p class="text-slate-600 dark:text-gold-300/90 text-[11px] font-bold uppercase tracking-wider">Digital Notaris Smart &bull; Multi-Notaris Cloud</p>
+        <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">Monitoring progres akta, dokumen, &amp; tagihan kantor secara real-time dalam satu ruang kerja cloud terpadu.</p>
+        <div class="pt-1.5 text-[11px] font-bold tracking-wide text-slate-500 dark:text-slate-400">Developed by <strong class="text-gold-700 dark:text-gold-400">Ardinaka.Digital</strong></div>
+      </div>
+
+      <!-- Switcher Tab: Login vs Daftar -->
+      <div class="grid grid-cols-2 mx-6 p-1 rounded-2xl bg-ivory-100 dark:bg-obsidian-950 border border-ivory-200 dark:border-gold-500/20">
+        <button type="button" onclick="switchAuthTab('login')" id="auth-tab-login"
+          class="py-2 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wider transition bg-white dark:bg-obsidian-850 text-gold-700 dark:text-gold-400 shadow-xs border border-ivory-200 dark:border-gold-500/30">
+          Masuk (Login)
+        </button>
+        <button type="button" onclick="switchAuthTab('daftar')" id="auth-tab-daftar"
+          class="py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+          Daftar Notaris Baru
+        </button>
+      </div>
+
+    <!-- FORM LOGIN -->
+    <form id="login-form" autocomplete="on" onsubmit="submitLoginGAS(event)" class="p-6 space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1.5">Username</label>
+        <input type="text" id="login-username" name="username" autocomplete="username" required placeholder="Masukkan username Anda"
+          class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1.5">Kata Sandi</label>
+        <div class="relative">
+          <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="••••••••"
+            class="w-full pl-3.5 pr-11 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+          <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')" title="Tampilkan / Sembunyikan Sandi"
+            class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-blue-600 dark:text-slate-400">
+            <svg id="login-eye-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none font-semibold text-slate-600 dark:text-slate-300">
+          <input type="checkbox" id="login-remember" checked class="w-4 h-4 rounded accent-blue-600" />
+          <span>Ingat Saya (Remember Me)</span>
+        </label>
+      </div>
+      <button type="submit" id="btn-login-submit"
+        class="relative overflow-hidden w-full py-3.5 btn-gold-luxury font-extrabold rounded-xl shadow-lg text-sm transition select-none">
+        <div id="login-tank-fill" class="hidden absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-600 via-cyan-500 to-emerald-400 transition-all duration-200 ease-out" style="height: 0%;">
+          <div class="w-full h-1.5 bg-white/35 animate-pulse"></div>
+        </div>
+        <span id="login-tank-text" class="relative z-10 drop-shadow-xs">Masuk ke Ruang Kerja</span>
+      </button>
+      <div class="text-center pt-1">
+        <button type="button" onclick="openForgotPasswordModal()" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">
+          Lupa Kata Sandi?
+        </button>
+      </div>
+    </form>
+
+    <!-- FORM DAFTAR NOTARIS BARU -->
+    <form id="register-form" onsubmit="submitRegisterGAS(event)" class="hidden p-6 space-y-3">
+      <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl p-3 text-[11px] text-blue-900 dark:text-blue-200">
+        Otomatis menyiapkan penyimpanan cloud, 3 database terpisah, menyimpan Logo untuk seluruh cetakan PDF, serta mengirim detail akun ke Email Anda.
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Nama Kantor *</label>
+          <input type="text" id="reg-nama" required placeholder="Kantor Notaris Ardan"
+            class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">No. WhatsApp (08...) *</label>
+          <input type="tel" id="reg-wa" required placeholder="081234567890"
+            class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Nama Lengkap Notaris &amp; PPAT (Untuk Kop PDF) *</label>
+        <input type="text" id="reg-nama-ppat" required placeholder="Ardan, S.H., M.Kn. — Notaris & PPAT Kota Batam"
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Alamat Lengkap Kantor *</label>
+        <textarea id="reg-alamat" rows="2" required placeholder="Jl. Engku Putri No. 12, Batam Kota, Kepulauan Riau"
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Email Resmi Kantor (Untuk Info Akun &amp; Notifikasi) *</label>
+        <input type="email" id="reg-email" required placeholder="kantor.notaris@gmail.com"
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Upload Logo Kantor (PNG/JPG, Maks 10 MB)</label>
+        <div class="flex items-center gap-3">
+          <img id="reg-logo-preview" src="" alt="Preview Logo" class="hidden w-11 h-11 rounded-xl object-contain border border-slate-300 bg-white p-1 shrink-0" />
+          <input type="file" id="reg-logo-file" accept="image/png, image/jpeg" onchange="handleRegLogoChange(event)"
+            class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Username Login Owner *</label>
+          <input type="text" id="reg-username" required placeholder="notaris.ardan"
+            class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Kata Sandi (Min. 6) *</label>
+          <div class="relative">
+            <input type="password" id="reg-password" minlength="6" required placeholder="Min. 6 karakter"
+              class="w-full pl-3 pr-9 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-600" />
+            <button type="button" onclick="togglePasswordVisibility('reg-password', 'reg-eye-icon')" title="Tampilkan / Sembunyikan Sandi"
+              class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-500 hover:text-blue-600">
+              <svg id="reg-eye-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <button type="submit" id="btn-reg-submit"
+        class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg text-sm transition">
+        Daftar, Buat Workspace &amp; Kirim Email
+      </button>
+    </form>
+    </div>
+  </div>
+  <div class="h-2"></div>
+</div>
+
+<!-- Modal Lupa Kata Sandi -->
+<div id="forgot-password-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl text-xs">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Reset Kata Sandi (Lupa Password)</h3>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Verifikasi username, nama akun, &amp; email terdaftar untuk kirim sandi baru.</p>
+      </div>
+      <button type="button" onclick="document.getElementById('forgot-password-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">&times;</button>
+    </div>
+    <form onsubmit="submitForgotPasswordGAS(event)" class="space-y-3">
+      <div>
+        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Username Akun *</label>
+        <input type="text" id="fp-username" required placeholder="Contoh: notaris.ardan" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap / Nama Kantor *</label>
+        <input type="text" id="fp-fullname" required placeholder="Ketik nama Anda atau nama kantor" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Email Terdaftar *</label>
+        <input type="email" id="fp-email" required placeholder="email.terdaftar@gmail.com" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('forgot-password-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">Batal</button>
+        <button type="submit" id="fp-submit-btn" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-extrabold shadow-md">Kirim Sandi Baru ke Email</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  window.DN_SESSION = null;
+  window.DN_LOGO_DATA_URL = '';
+  let regLogoPayload = null;
+
+
+  function openForgotPasswordModal() {
+    document.getElementById('fp-username').value = document.getElementById('login-username')?.value.trim() || '';
+    document.getElementById('fp-fullname').value = '';
+    document.getElementById('fp-email').value = '';
+    document.getElementById('forgot-password-modal').classList.remove('hidden');
+  }
+
+  function submitForgotPasswordGAS(e) {
+    e.preventDefault();
+    const tank = typeof window.dnStartTankProgress === 'function' ? window.dnStartTankProgress('fp-submit-btn', 'Memverifikasi...') : null;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (tank) window.dnFinishTankProgress(tank, 'Terkirim!');
+        document.getElementById('forgot-password-modal').classList.add('hidden');
+        if (typeof showAppAlert === 'function') showAppAlert('Reset Sandi Berhasil', res.message, 'success');
+        else if (typeof showToast === 'function') showToast(res.message, 'success');
+      })
+      .withFailureHandler(function(err) {
+        if (tank) window.dnFinishTankProgress(tank, 'Gagal');
+        if (typeof showAppAlert === 'function') showAppAlert('Verifikasi Gagal', err.message || 'Gagal mereset kata sandi.', 'error');
+        else if (typeof showToast === 'function') showToast(err.message || 'Gagal mereset kata sandi.', 'error');
+      })
+      .forgotPasswordResetGAS({
+        username: document.getElementById('fp-username').value.trim(),
+        fullName: document.getElementById('fp-fullname').value.trim(),
+        email: document.getElementById('fp-email').value.trim()
+      });
+  }
+
+  function switchAuthTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+    document.getElementById('register-form').classList.toggle('hidden', isLogin);
+    const activeCls = 'py-2 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wider transition bg-white dark:bg-obsidian-850 text-gold-700 dark:text-gold-400 shadow-xs border border-ivory-200 dark:border-gold-500/30';
+    const idleCls = 'py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+    document.getElementById('auth-tab-login').className = isLogin ? activeCls : idleCls;
+    document.getElementById('auth-tab-daftar').className = !isLogin ? activeCls : idleCls;
+  }
+
+  function handleRegLogoChange(e) {
+    const file = e.target.files[0];
+    const prev = document.getElementById('reg-logo-preview');
+    if (!file) {
+      regLogoPayload = null;
+      prev.classList.add('hidden');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      if (typeof showToast === 'function') showToast('Ukuran logo maksimal 10 MB.', 'error');
+      e.target.value = '';
+      regLogoPayload = null;
+      prev.classList.add('hidden');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const dataUrl = ev.target.result;
+      prev.src = dataUrl;
+      prev.classList.remove('hidden');
+      regLogoPayload = {
+        name: file.name,
+        mimeType: file.type || 'image/png',
+        base64: dataUrl.split(',')[1]
+      };
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function togglePasswordVisibility(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const ico = document.getElementById(iconId);
+    if (!inp) return;
+    const isPwd = inp.type === 'password';
+    inp.type = isPwd ? 'text' : 'password';
+    if (ico) {
+      ico.innerHTML = isPwd
+        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />'
+        : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      const remUser = localStorage.getItem('dn_smart_remember_user');
+      if (remUser && document.getElementById('login-username')) {
+        document.getElementById('login-username').value = remUser;
+      }
+    } catch (e) {}
+  });
+
+  let loginPctTimer = null;
+  function setLoginProgressUI(pct, labelText) {
+    const fill = document.getElementById('login-tank-fill');
+    const txt = document.getElementById('login-tank-text');
+    const safePct = Math.max(0, Math.min(100, Math.round(pct)));
+    if (fill) {
+      fill.classList.remove('hidden');
+      fill.style.height = safePct + '%';
+    }
+    if (txt) {
+      txt.textContent = safePct + '% • ' + (labelText || 'Memuat...');
+    }
+  }
+
+  function resetLoginProgressUI() {
+    if (loginPctTimer) { clearInterval(loginPctTimer); loginPctTimer = null; }
+    const fill = document.getElementById('login-tank-fill');
+    const txt = document.getElementById('login-tank-text');
+    if (fill) {
+      fill.style.height = '0%';
+      fill.classList.add('hidden');
+    }
+    if (txt) txt.textContent = 'Masuk ke Ruang Kerja';
+  }
+
+  function submitLoginGAS(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-login-submit');
+    btn.disabled = true;
+
+    let curPct = 5;
+    setLoginProgressUI(curPct, 'Memverifikasi username & sandi...');
+    if (loginPctTimer) clearInterval(loginPctTimer);
+    loginPctTimer = setInterval(function() {
+      if (curPct < 42) {
+        curPct += 4;
+        setLoginProgressUI(curPct, 'Memverifikasi akun & sesi...');
+      }
+    }, 140);
+
+    const payload = {
+      username: document.getElementById('login-username').value,
+      password: document.getElementById('login-password').value
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (loginPctTimer) { clearInterval(loginPctTimer); loginPctTimer = null; }
+        window.DN_SESSION = res.session;
+        window.DN_LOGO_DATA_URL = res.logoDataUrl || '';
+        window.DN_MAINT_CFG = res.maintenanceConfig || {};
+        window.DN_LATEST_MAINT_STATUS = res.latestMaintStatus || null;
+        try {
+          if (document.getElementById('login-remember')?.checked) {
+            localStorage.setItem('dn_smart_remember_user', payload.username);
+          } else {
+            localStorage.removeItem('dn_smart_remember_user');
+          }
+        } catch (e) {}
+
+        if (typeof saveClientSession === 'function') saveClientSession(res.session.token, res.session.role === 'Developer' ? 'developer' : (window.DN_ACTIVE_MENU || 'menu1'));
+        if (res.session.role === 'Developer') {
+          setLoginProgressUI(100, 'Login Developer berhasil! Membuka panel...');
+          btn.disabled = false;
+          resetLoginProgressUI();
+          const enterDev = function() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('developer-screen').classList.remove('hidden');
+            if (typeof loadDeveloperDashboard === 'function') loadDeveloperDashboard();
+            if (typeof showToast === 'function') showToast('Login Developer berhasil!', 'success');
+          };
+          if (typeof triggerDnsSplash === 'function') triggerDnsSplash('login', enterDev);
+          else enterDev();
+          return;
+        }
+
+        curPct = 55;
+        setLoginProgressUI(curPct, 'Sesi valid! Memuat data kantor & order...');
+        loginPctTimer = setInterval(function() {
+          if (curPct < 92) {
+            curPct += 4;
+            setLoginProgressUI(curPct, 'Sinkronisasi data server cloud...');
+          }
+        }, 160);
+
+        const roleEl = document.getElementById('header-user-role');
+        if (roleEl) roleEl.textContent = (res.session.namaNotarisPpat || res.session.namaNotaris) + ' (' + res.session.role + ')';
+        if (typeof applyUserPermissionsUI === 'function') applyUserPermissionsUI();
+
+        const finishEntry = function() {
+          if (loginPctTimer) { clearInterval(loginPctTimer); loginPctTimer = null; }
+          setLoginProgressUI(100, 'Ruang kerja siap!');
+          btn.disabled = false;
+          resetLoginProgressUI();
+          const enterWorkspaceAfterSplash = function() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            if (typeof renderMaintenanceAndQuotaAlerts === 'function') renderMaintenanceAndQuotaAlerts();
+            if (typeof showToast === 'function') showToast('Login berhasil!', 'success');
+          };
+          if (typeof triggerDnsSplash === 'function') triggerDnsSplash('login', enterWorkspaceAfterSplash);
+          else enterWorkspaceAfterSplash();
+        };
+
+        if (typeof loadInitialWorkspaceData === 'function') {
+          loadInitialWorkspaceData(finishEntry);
+        } else {
+          finishEntry();
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        resetLoginProgressUI();
+        if (typeof showAppAlert === 'function') showAppAlert('Gagal Masuk', err.message || 'Login gagal.', 'error');
+        else if (typeof showToast === 'function') showToast(err.message || 'Login gagal.', 'error');
+      })
+      .loginUser(payload);
+  }
+
+  function submitRegisterGAS(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-reg-submit');
+    btn.disabled = true;
+    btn.textContent = 'Menyiapkan Drive, DB & Mengirim Email...';
+
+    const payload = {
+      namaNotaris: document.getElementById('reg-nama').value,
+      namaNotarisPpat: document.getElementById('reg-nama-ppat').value,
+      alamatKantor: document.getElementById('reg-alamat').value,
+      emailNotaris: document.getElementById('reg-email').value,
+      noWa: document.getElementById('reg-wa').value,
+      username: document.getElementById('reg-username').value,
+      password: document.getElementById('reg-password').value,
+      logoData: regLogoPayload
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.textContent = 'Daftar, Buat Workspace & Kirim Email';
+        if (typeof showAppAlert === 'function') showAppAlert('Pendaftaran Berhasil', res.message, 'success');
+        if (typeof showToast === 'function') showToast(res.message, 'success');
+        document.getElementById('register-form').reset();
+        regLogoPayload = null;
+        document.getElementById('reg-logo-preview').classList.add('hidden');
+        switchAuthTab('login');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.textContent = 'Daftar, Buat Workspace & Kirim Email';
+        if (typeof showAppAlert === 'function') showAppAlert('Pendaftaran Gagal', err.message || 'Pendaftaran gagal.', 'error');
+        else if (typeof showToast === 'function') showToast(err.message || 'Pendaftaran gagal.', 'error');
+      })
+      .registerNotaris(payload);
+  }
+</script>
+
